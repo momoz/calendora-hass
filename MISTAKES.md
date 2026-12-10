@@ -168,9 +168,13 @@ expression from the test names, not from the feature name.
 
 On 2026-10-28, while writing a throwaway probe, I tacked
 `git checkout a4362ab~0 --` onto the end of a compound command. With no paths it
-only printed status, so nothing was lost. But it was the same reflex the entry
-above had logged the same day, and the ledger did not stop it, because nothing
-reads the ledger at the moment the command is typed.
+does not touch files. It switches to that commit, so **HEAD sat detached at
+a4362ab for six weeks** and I reported it as harmless. It surfaced on 2026-12-10
+only because `git push` refused ("not currently on a branch"). Nothing was lost:
+main was still at a4362ab, so main was fast-forwarded to the new commit. It was
+the same reflex the entry above had logged the same day, and the ledger did not
+stop it, because nothing reads the ledger at the moment the command is typed.
+Run `git status --short --branch` before committing after anything unusual.
 
 **The actual fix:** a PreToolUse hook (`.claude/hooks/block_checkout_paths.py`,
 local agent tooling) refuses any `git checkout` with `--` or `.`, so the
