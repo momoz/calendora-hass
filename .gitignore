@@ -26,3 +26,6 @@ config/
 CONTRACT.md
 BRIEF.md
 docs/WHY-HOME-ASSISTANT.md
+
+# Durable agent drafts (gap text, probes, notes) — never committed
+.work/

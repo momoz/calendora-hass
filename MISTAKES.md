@@ -161,3 +161,29 @@ the tree holds uncommitted work. Also: the `-k leave` filter on the first try
 missed the test that mattered, so that mutation "passed". Choose the `-k`
 expression from the test names, not from the feature name.
 
+
+## 2026-12-10
+
+### Ran `git checkout <sha> --` again, after logging the lesson above
+
+On 2026-10-28, while writing a throwaway probe, I tacked
+`git checkout a4362ab~0 --` onto the end of a compound command. With no paths it
+only printed status, so nothing was lost. But it was the same reflex the entry
+above had logged the same day, and the ledger did not stop it, because nothing
+reads the ledger at the moment the command is typed.
+
+**The actual fix:** a PreToolUse hook (`.claude/hooks/block_checkout_paths.py`,
+local agent tooling) refuses any `git checkout` with `--` or `.`, so the
+never-rule is enforced rather than remembered. It is wired into
+`.claude/settings.json` only on Mike's own word. Until then it is written and
+tested, but it does not run.
+
+### Kept gap drafts in the session scratchpad
+
+I wrote the GAP-019/020/021 text in the session scratchpad under `/private/tmp`.
+By 2026-12-10 the scratchpad had been wiped, along with the live chores probe.
+The gaps were closed upstream, so nothing was lost this time, but an open gap's
+only draft would have gone the same way.
+
+**The actual fix:** durable drafts and probes live in `.work/` in the repo, which
+is gitignored.

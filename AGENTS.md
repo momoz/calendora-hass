@@ -34,63 +34,11 @@ not the fact that a stand-in existed.
 
 ---
 
-## Your training data about Home Assistant is stale. Assume it.
+## Home Assistant platform facts and blueprint rules
 
-HA moves fast and several things you "know" were removed or replaced in the last few
-releases. These are verified as of **August 2026**. When this file and your instincts
-disagree, this file wins — and when neither is certain, read
-`https://developers.home-assistant.io` rather than guessing.
-
-| You may think | Actually, as of 2026 |
-|---|---|
-| `person` has `entered_home` / `left_home` device triggers, `is_home` conditions | **Removed in 2026.5.** Use a `state` trigger `to: home`, or the zone-scoped purpose-specific triggers below |
-| Presence triggers are person-scoped | **2026.7**: `zone.entered`, `zone.left`, `zone.occupancy_detected`, `zone.occupancy_cleared`, using `target:` + `options:` blocks with area/floor/label targeting |
-| `ConversationEntity.async_process()` | Superseded by `_async_handle_message(user_input, chat_log)` |
-| `OptionsFlowWithConfigEntry`, assigning `self.config_entry` | Deprecated. Subclass **`OptionsFlowWithReload`**; `self.config_entry` is provided |
-| State lives in `hass.data[DOMAIN]` | Use **`entry.runtime_data`** |
-| Icons come from the `home-assistant/brands` repo | **2026.3**: ship them in `custom_components/calendora/brand/`. Brands-repo PRs for custom integrations are auto-closed |
-| Integrations can only add actions | **2026.7**: integrations register their own **triggers and conditions** via `trigger.py` / `condition.py` + `triggers.yaml` / `conditions.yaml` |
-| "Add-ons" | Renamed **"Apps"** in 2026.2 (Supervisor only — HACS terminology is unchanged) |
-
----
-
-## Platform facts that will cost you a day if you miss them
-
-**Calendar update and delete have no service.** `calendar.create_event` and
-`calendar.get_events` exist; **update and delete are WebSocket-only**. The HA calendar UI can
-edit and delete, an automation cannot. Register our own `calendora.update_event` /
-`calendora.delete_event` services for scripted use.
-
-**Todo is the more capable platform.** Every mutation has a service (`todo.add_item`,
-`todo.update_item`, `todo.remove_item`, `todo.get_items`, `todo.remove_completed_items`), and
-it inherits `HassListAddItem` / `HassListCompleteItem` / `HassListRemoveItem` intents for
-free — "add milk to the family shopping list" works through Assist with no code from us.
-**Build todo before calendar write.**
-
-**`async_get_events` must return expanded recurrence instances**, not master rules.
-
-**`CalendarEvent.uid` is required** for any mutation to work. `start` and `end` must be the
-same type — both `date` or both `datetime` — and datetimes must be tz-aware.
-
-**`event` entities must declare every `event_type` up front.** Firing an undeclared type
-raises `ValueError`.
-
-**Declare feature flags honestly.** Service field filters and the UI key off them. Note
-`SET_DUE_DATE_ON_ITEM` and `SET_DUE_DATETIME_ON_ITEM` are separate flags.
-
-**iOS monitors a maximum of 20 geofences.** The Companion App registers one per HA zone;
-past ~20 detection silently degrades. A family app wants many zones — document this
-prominently rather than letting users discover it as flakiness.
-
-**There is no CarPlay or Bluetooth-connection sensor on iOS** (Android only). "They're in the
-car" is `sensor.<device>_activity` == `Automotive`.
-
-**Background location is coarse** — significant-location-change is ~500 m and ≥15 minutes.
-Precise arrival needs a real zone crossing.
-
-**The webhook endpoint is unauthenticated — the id *is* the secret.** Generate it with
-`webhook.async_generate_id()`. Never derive it from a household id, a user id, or anything
-guessable. Prefer a cloudhook when the user has Nabu Casa.
+They live in `.claude/rules/ha-platform.md` and `.claude/rules/blueprints.md`, which load
+when you touch `custom_components/`, `tests/` or `blueprints/`. Your training data about HA
+is stale: when those files and your instincts disagree, the files win.
 
 ---
 
@@ -112,21 +60,6 @@ guessable. Prefer a cloudhook when the user has Nabu Casa.
   hostname or an IP.
 - `PARALLEL_UPDATES` set in every platform module.
 - **`entity_id`, never `device_id`**, anywhere a user-configurable entity is referenced.
-
-## Blueprints we ship
-
-- `source_url` **always set** — it is what lets users re-import updates in place.
-- **Typed selectors, never free text** for an entity, device, area or target. A `text`
-  selector for an entity lets a typo through and fails silently at runtime.
-- `target` selector when the value flows into a service call's `target:`; `entity` selector
-  when you need the id itself for a trigger or template.
-- **`!input` is a YAML tag, not a template value.** Bind it to a `variables:` entry first,
-  then use the variable. `{{ !input x }}` is the single most common blueprint bug.
-- **Input keys are a public API.** Renaming or removing one breaks every automation built
-  from it. Add new inputs with `default:` instead.
-- Set `homeassistant.min_version` when using a version-gated feature.
-- Presence blueprints use the **current** syntax from the table above, not the removed
-  device triggers.
 
 ## HACS
 
@@ -189,7 +122,11 @@ gh run list --limit 1 --json databaseId,headSha,status,conclusion
 
 If it is `queued` or `in_progress`, **stop and report** — "pushed `<sha>`, CI running" is a
 complete and correct status. Do not poll, do not `gh run watch`, do not sleep in a loop.
-Waiting is not work. **Idle is fine** — inventing work to avoid waiting is worse.
+Waiting on CI is not work, and it is not a reason to stop either: **never idle while
+anything in your court has work in it.** Blocked is a property of one item, never of you —
+note the blocker where the owner will see it and take the next item. Only stop when the
+court is genuinely empty, and then say "court empty, nothing to work" out loud; going quiet
+is indistinguishable from being stuck. (The old "idle is fine" was rescinded 2026-08-08.)
 
 When a run has finished and failed, the command that helps is:
 
