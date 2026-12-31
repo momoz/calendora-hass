@@ -39,6 +39,7 @@
           "travelFrom": "home",
           "color": null,
           "status": "confirmed",
+          "busy": true,
           "updatedAt": "<stamp>",
           "tags": [],
           "attendeeIds": [
@@ -73,6 +74,7 @@
           "travelFrom": null,
           "color": null,
           "status": "confirmed",
+          "busy": true,
           "updatedAt": "<stamp>",
           "tags": [],
           "attendeeIds": []
@@ -105,6 +107,7 @@
           "travelFrom": "home",
           "color": null,
           "status": "confirmed",
+          "busy": true,
           "updatedAt": "<stamp>",
           "tags": [],
           "attendeeIds": []
@@ -137,6 +140,7 @@
           "travelFrom": null,
           "color": null,
           "status": "confirmed",
+          "busy": true,
           "updatedAt": "<stamp>",
           "tags": [],
           "attendeeIds": []
@@ -161,6 +165,7 @@
           "travelFrom": "12 Station Road",
           "color": null,
           "status": "confirmed",
+          "busy": true,
           "updatedAt": "<stamp>",
           "tags": [
             {
@@ -198,6 +203,7 @@
           "travelFrom": null,
           "color": null,
           "status": "confirmed",
+          "busy": true,
           "updatedAt": "<stamp>",
           "tags": [],
           "attendeeIds": []
@@ -230,6 +236,7 @@
           "travelFrom": "home",
           "color": null,
           "status": "confirmed",
+          "busy": true,
           "updatedAt": "<stamp>",
           "tags": [],
           "attendeeIds": [
@@ -264,6 +271,7 @@
           "travelFrom": null,
           "color": null,
           "status": "confirmed",
+          "busy": true,
           "updatedAt": "<stamp>",
           "tags": [],
           "attendeeIds": []
@@ -296,6 +304,7 @@
           "travelFrom": "home",
           "color": null,
           "status": "confirmed",
+          "busy": true,
           "updatedAt": "<stamp>",
           "tags": [],
           "attendeeIds": [
@@ -330,6 +339,7 @@
           "travelFrom": null,
           "color": null,
           "status": "confirmed",
+          "busy": true,
           "updatedAt": "<stamp>",
           "tags": [],
           "attendeeIds": []
@@ -362,6 +372,7 @@
           "travelFrom": "home",
           "color": null,
           "status": "confirmed",
+          "busy": true,
           "updatedAt": "<stamp>",
           "tags": [],
           "attendeeIds": [
@@ -396,6 +407,7 @@
           "travelFrom": null,
           "color": null,
           "status": "confirmed",
+          "busy": true,
           "updatedAt": "<stamp>",
           "tags": [],
           "attendeeIds": []

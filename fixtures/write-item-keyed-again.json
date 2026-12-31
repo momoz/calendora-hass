@@ -1,0 +1,22 @@
+{
+  "describes": "The same key again: the item is changed in place, keeping its position and whether it is ticked, and the reply says `updated: true` with a 200 rather than a 201.",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/lists/fx-list-shopping/items",
+    "headers": {
+      "authorization": "Bearer cal_<key>"
+    },
+    "body": {
+      "externalKey": "fx:hvac-filter",
+      "text": "Change the HVAC filter (20x25)",
+      "due": "2027-03-12"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "id": "4acaf6f9-35ba-83b6-b082-bbfedfded9a1",
+      "updated": true
+    }
+  }
+}

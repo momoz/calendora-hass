@@ -1,0 +1,21 @@
+{
+  "describes": "Add an item under the caller's own stable key. The id is derived from the list and the key, so the same key on this list always names this item.",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/lists/fx-list-shopping/items",
+    "headers": {
+      "authorization": "Bearer cal_<key>"
+    },
+    "body": {
+      "externalKey": "fx:hvac-filter",
+      "text": "Change the HVAC filter",
+      "due": "2027-03-09"
+    }
+  },
+  "response": {
+    "status": 201,
+    "body": {
+      "id": "4acaf6f9-35ba-83b6-b082-bbfedfded9a1"
+    }
+  }
+}

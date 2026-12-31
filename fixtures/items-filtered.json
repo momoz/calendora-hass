@@ -1,0 +1,54 @@
+{
+  "describes": "Items across lists, filtered (2026-12-03). Soonest due first, undated last; `limit` cuts the page and `nextCursor` carries on from it. Each item carries `listName` and `sectionName` because nothing else in this reply names them.",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/items?listId=fx-list-shopping&status=all&limit=2",
+    "headers": {
+      "authorization": "Bearer cal_<key>"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "fx-item-bins",
+          "text": "Bins out",
+          "quantity": null,
+          "notes": null,
+          "isChecked": false,
+          "sectionId": null,
+          "position": "a1",
+          "assignedMembershipId": "fx-member-mike",
+          "repeats": true,
+          "listId": "fx-list-shopping",
+          "completedAt": null,
+          "updatedAt": "<stamp>",
+          "assigneeName": "Mike",
+          "due": "2027-03-11",
+          "listName": "Shopping",
+          "sectionName": null
+        },
+        {
+          "id": "fx-item-created",
+          "text": "Eggs",
+          "quantity": "6",
+          "notes": null,
+          "isChecked": true,
+          "sectionId": null,
+          "position": "niii",
+          "assignedMembershipId": null,
+          "repeats": false,
+          "listId": "fx-list-shopping",
+          "completedAt": "<stamp>",
+          "updatedAt": "<stamp>",
+          "assigneeName": null,
+          "due": "2027-03-11",
+          "listName": "Shopping",
+          "sectionName": null
+        }
+      ],
+      "nextCursor": "WzE4MDQ3NTU2MDAwMDAsImZ4LWl0ZW0tY3JlYXRlZCJd"
+    }
+  }
+}

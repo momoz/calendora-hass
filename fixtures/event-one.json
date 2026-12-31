@@ -38,6 +38,7 @@
         "travelFrom": "home",
         "color": null,
         "status": "confirmed",
+        "busy": true,
         "updatedAt": "<stamp>",
         "tags": [],
         "attendeeIds": []

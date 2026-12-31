@@ -1,0 +1,80 @@
+{
+  "describes": "The household's subscribed calendars, as Settings lists them. report is what the last refresh could not use, and is there only on the member's own calendars (added for them, or for everyone when they own the household): unusedFields are names and counts, never values; unusual events carry their reason in words. Read-only.",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/calendars",
+    "headers": {
+      "authorization": "Bearer cal_<key>"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "calendars": [
+        {
+          "id": "fx-calendar-work",
+          "name": "Mike's work",
+          "lastFetchedAt": null,
+          "report": {
+            "checkedAt": "2027-03-01T13:00:00.000Z",
+            "eventsRead": 2,
+            "unusedFields": [
+              {
+                "name": "CLASS",
+                "count": 2
+              },
+              {
+                "name": "DTSTAMP",
+                "count": 2
+              },
+              {
+                "name": "PRIORITY",
+                "count": 2
+              },
+              {
+                "name": "SEQUENCE",
+                "count": 2
+              },
+              {
+                "name": "X-MICROSOFT-CDO-ALLDAYEVENT",
+                "count": 2
+              },
+              {
+                "name": "X-MICROSOFT-CDO-APPT-SEQUENCE",
+                "count": 2
+              },
+              {
+                "name": "X-MICROSOFT-CDO-IMPORTANCE",
+                "count": 2
+              },
+              {
+                "name": "X-MICROSOFT-CDO-INSTTYPE",
+                "count": 2
+              },
+              {
+                "name": "X-MICROSOFT-CDO-INTENDEDSTATUS",
+                "count": 2
+              },
+              {
+                "name": "X-MICROSOFT-DISALLOW-COUNTER",
+                "count": 2
+              }
+            ],
+            "longTimed": 0,
+            "unusualTotal": 1,
+            "unusual": [
+              {
+                "title": "Original event",
+                "start": "2024-01-06T10:00:00.000Z",
+                "isAllDay": false,
+                "reason": "unreadable-repeat",
+                "detail": null,
+                "words": "How it repeats couldn't be read, so it shows only once"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "describes": "Open items due on or before a day, across every shopping list. A day bound matches anything due that day at any time; an undated item is left out once a due bound is sent.",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/items?type=shopping&dueBefore=2027-12-31",
+    "headers": {
+      "authorization": "Bearer cal_<key>"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "fx-item-bins",
+          "text": "Bins out",
+          "quantity": null,
+          "notes": null,
+          "isChecked": false,
+          "sectionId": null,
+          "position": "a1",
+          "assignedMembershipId": "fx-member-mike",
+          "repeats": true,
+          "listId": "fx-list-shopping",
+          "completedAt": null,
+          "updatedAt": "<stamp>",
+          "assigneeName": "Mike",
+          "due": "2027-03-11",
+          "listName": "Shopping",
+          "sectionName": null
+        },
+        {
+          "id": "fx-item-school-form",
+          "text": "Return the school form",
+          "quantity": null,
+          "notes": null,
+          "isChecked": false,
+          "sectionId": null,
+          "position": "a2",
+          "assignedMembershipId": null,
+          "repeats": false,
+          "listId": "fx-list-shopping",
+          "completedAt": null,
+          "updatedAt": "<stamp>",
+          "assigneeName": null,
+          "due": "2027-03-11",
+          "listName": "Shopping",
+          "sectionName": null
+        }
+      ],
+      "nextCursor": null
+    }
+  }
+}

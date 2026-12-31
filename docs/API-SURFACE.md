@@ -1,8 +1,8 @@
 # Calendora `/api/v1` — the third-party surface
 
-**Source:** `momoz/calendora` @ `4a7fb28` (this change is the commit after it)
-**Contract fingerprint:** `f8375a71c1f25f78` — see §10
-**Regenerated:** 2026-10-28
+**Source:** `momoz/calendora` @ `954ba82` (this change is the commit after it)
+**Contract fingerprint:** `ad5fd12f7b4f4677` — see §10
+**Regenerated:** 2026-12-30
 
 This is the whole of what a third-party client is promised. Nothing outside this
 file and `fixtures/api-v1/` is a contract: if something you need is not written
@@ -14,6 +14,107 @@ route inventory, the sync protocol, and anything unsettled.
 ---
 
 ## What changed since the last extract
+
+- **Gatherings can be changed** (new endpoints, a new scope and new fields;
+  no fixtures, fingerprint unchanged). Everything the app can do with a
+  gathering except its gate button, under the new **`gatherings:write`**,
+  which no existing key has and `meals:write` does not include.
+  `GET /gatherings/{id}` keeps every field it had and gains `linkName`,
+  `day`, `arriveAt`, `eatAt`, `endsAt`, `timezone`, `theme`,
+  `hostMembershipIds`, `arrivalNote`, `gettingIn` (the same words as
+  `gateCode`) and `dishes`. New read: `GET /gatherings/{id}/reminder`.
+  **Nothing an integration reads today changes, and nothing is required of
+  one.** See §6a.
+
+- **New: `GET /calendars`** (read-only, `calendar:read`; one new fixture,
+  `calendars.json`). The household's subscribed calendars, each with
+  `report`: what its last refresh could not use. `report` is null unless
+  the calendar is the key owner's own. See §3.
+
+- **Events say whether they make anyone busy** (one new read-only field;
+  fixtures regenerated). Every occurrence in `GET /events` and
+  `GET /events/{id}` carries `busy`: `false` when the subscribed calendar it
+  came from marks it free (`TRANSP:TRANSPARENT`, or Outlook's
+  `X-MICROSOFT-CDO-BUSYSTATUS:FREE`), `true` for everything else, including
+  everything made in Calendora. Not writable: the calendar it came from
+  decides, on every refresh. Count a `busy: false` event as free time. See §3
+  and §9.
+
+- **Gatherings: their own menu** (new read-only fields; no fixtures,
+  fingerprint unchanged). In `GET /gatherings/{id}`, `menu` is the
+  gathering's own dishes and is never read from a linked dinner any more
+  (a linked dinner's dishes were copied into it once). New: `menuNote`
+  (the menu in the hosts' words, or null), `fromHosts` (what the hosts are
+  providing: their dishes, then anything on the hosts' own answer, each
+  once) and `guestItems` (`[{ what, who }]`, what each guest who is coming
+  is bringing). `targetType` and `targetId` remain but nothing sets them
+  from the app any more. See §6a.
+
+- **Gatherings: the hosts answer as one party** (no new fields; no
+  fixtures, fingerprint unchanged). In `GET /gatherings/{id}` there is at
+  most one invitee with `host: true`: the hosts' shared answer, named for
+  all of them ("Mike & Donna"). Its `headcount` counts every host once plus
+  the names in its `party`, so it is not 1 + the party's length when more
+  than one person hosts. The household chooses who hosts each gathering.
+  See §6a.
+
+- **Gatherings stand on their own** (no new fields; no fixtures,
+  fingerprint unchanged). A gathering can now be made from scratch, so in
+  `GET /gatherings` and `GET /gatherings/{id}` **`targetType` and `targetId`
+  may be `null`**. `title`, `date` and `time` are the gathering's own (its
+  title, day and start time, set on the gathering), not read from a dinner or
+  event any more. A gathering's `menu` is a linked dinner's dishes followed by
+  the gathering's own. See §6a.
+
+- **Gatherings: hosts answer for themselves** (new read-only field; no
+  fixtures, fingerprint unchanged). In `GET /gatherings/{id}`, each invitee
+  carries `host`: `true` for one of the household's owners or admins
+  answering their own gathering. A host is listed only once they have
+  answered, first, and never counts as waiting. A host's `canOpenGate` is
+  always `true`. See §6a.
+
+- **Gatherings: families, gate access, and who's coming by name** (new
+  read-only fields; no fixtures, fingerprint unchanged). In
+  `GET /gatherings/{id}`, each invitee carries `family` (the names the hosts
+  listed for that guest, in order; empty when none) and `canOpenGate`
+  (whether the hosts let that guest use the gate button; `false` unless
+  ticked). Each `answer` carries `party`: the names coming with the guest.
+  When `party` is not empty, `headcount` is the guest plus those names. An
+  answer with an empty `party` keeps the plain `headcount` the guest gave.
+  Guests can no longer add themselves to the list. `walkIns` now only lists
+  answers from before that change and will not grow. See §6a.
+
+- **Gatherings: `gateTestUntil`** (new read-only field; no fixtures,
+  fingerprint unchanged). `GET /gatherings/{id}` says when the gate button's
+  test mode ends (ISO 8601) while it is on, and `null` otherwise. Test mode
+  is set in the app only. See §6a.
+
+- **Gatherings: what someone is bringing is a list** (changed field; no
+  fixtures, fingerprint unchanged). In `GET /gatherings/{id}`, each
+  invitee's `answer` and each `walkIns` entry carry `bringingItems` (an array
+  of strings, in the guest's order; empty when nothing) in place of the
+  single `bringing` string. The top-level `bringing` keeps its shape,
+  `[{ who, what }]`, now with one entry per thing, so one guest bringing two
+  things appears twice. See §6a.
+
+- **Gatherings, read-only** (new endpoints; no fixtures, fingerprint
+  unchanged). `GET /gatherings` and `GET /gatherings/{id}` under
+  `meals:read`: who's coming and who's bringing what to a gathering the
+  household made a guest page for. A gathering for a calendar event needs
+  `calendar:read` as well and is left out without it. See §6a.
+
+- **`GET /items`: items across lists, filtered** (new endpoint; fixtures
+  added, fingerprint changed). By list or across every list that is not
+  archived, by assignee, open or done, by a due window and by `updatedSince`,
+  soonest due first and paged with a cursor. See §6.
+
+- **`externalKey` on `POST /lists/{id}/items`** (new field; fixtures added).
+  Your own stable name for an item: the same key on the same list is always
+  the same item, and a later send changes it in place and answers `200` with
+  `updated: true`. See §7.
+
+- **A pet cannot be an assignee.** `assignedMembershipId` naming a member
+  whose `kind` is `pet` is refused with a 400 on both item writes. See §7.
 
 - **An item says whether it is a chore** (GAP-019; fixtures changed,
   fingerprint changed). Every item from `GET /lists/{id}/items` carries
@@ -583,6 +684,39 @@ absent is indistinguishable from not existing; that is deliberate.
 If the key's owner leaves the household, this narrows to the household's own
 contacts rather than widening to all of them.
 
+### `GET /calendars`
+```json
+{ "calendars": [ { "id", "name", "lastFetchedAt",
+    "report": { "checkedAt", "eventsRead",
+                "unusedFields": [ { "name": "X-MICROSOFT-CDO-IMPORTANCE", "count": 2 } ],
+                "longTimed", "unusualTotal",
+                "unusual": [ { "title", "start", "isAllDay", "reason", "detail", "words" } ] } } ] }
+```
+
+The household's subscribed calendars, in name order, as the app's Settings
+lists them. **Read-only**: a calendar is subscribed to,
+renamed and removed in the app.
+
+**`report` is what the calendar's last refresh could not use**, and it is
+there only on the key owner's own calendars: one added for them, or one added
+for everyone when they own the household. On any other calendar it is null,
+and it is null on a calendar not refreshed since this was added.
+
+- `unusedFields`: every property, X- parameter (`ATTENDEE;X-NUM-GUESTS`) and
+  component (`VALARM`) name the calendar's events carried that Calendora does
+  not read yet, with how many events carried it. **Names and counts only,
+  never a value.**
+- `unusual`: events that looked wrong, earliest first, at most 100;
+  `unusualTotal` is the whole count. `reason` is one of `unreadable-start`,
+  `no-title`, `unknown-zone` (`detail` is the zone's name),
+  `unreadable-skipped-date`, `unreadable-changed-date`, `ends-before-start`,
+  `unreadable-repeat`, `far-future`, `duplicate`, `changed-without-series`,
+  `changed-not-repeating`; `words` says it as the app does. `start` is an ISO
+  instant, `YYYY-MM-DD` when `isAllDay`, or null when it could not be read.
+- `longTimed`: timed events of 24 hours or more, counted only.
+
+Nothing in a report is fixed automatically.
+
 ### `GET /stream`
 
 Server-sent events. `event: ready` on connect, `event: changed` when something
@@ -605,7 +739,7 @@ One object per occurrence, not per rule.
     "start": "2027-03-02T07:00:00.000Z", "end": "…", "timezone": "Europe/London",
     "repeats": true,
     "repeat": { "frequency": "weekly", "interval": 1, "weekdays": ["TU"], "endsOn": null, "count": null },
-    "readonly": false, "importance", "travelMinutes", "travelFrom", "color": null, "status": "confirmed",
+    "readonly": false, "importance", "travelMinutes", "travelFrom", "color": null, "status": "confirmed", "busy": true,
     "attendeeIds": ["membershipId", …],
     "tags": [ { "id", "name": "Personal", "color": null, "fromCalendar": false } ],
     "updatedAt": "2027-03-01T18:22:04.113Z"
@@ -629,6 +763,12 @@ It is what lets you tell an event you wrote from one you wrote and somebody has
 since edited. If you offer an undo for something you created, compare this
 before deleting: a stale undo that cannot tell those apart removes the person's
 edit rather than your creation. Not writable — see §9.
+
+**`busy: false` means the event takes nobody's time**: the subscribed calendar
+it came from shows it as free, as Outlook does an out-of-office note for a
+colleague. Treat it as free time when you work out availability or clashes.
+It is `true` for everything made in Calendora, and it is not writable — the
+calendar it came from decides, on every refresh.
 
 **`readonly: true` means the event came from a subscribed calendar** and cannot
 be changed through this API — see §7. It is a fact about where the event came
@@ -762,6 +902,40 @@ STRING.** Compare it as a string; parsing it as a number gives an order nobody
 arranged. Two rows can share a `position`; they come **by `id`**, compared as a
 plain string — the order both apps show. Sort the same way if you re-sort.
 
+### `GET /items` → `200 { "items", "nextCursor" }`
+
+Items across the household's lists, filtered. Every parameter is optional:
+
+| Parameter | Meaning |
+|---|---|
+| `listId` | One list. Without it, every list that is not archived. |
+| `type` | The kind of list. Defaults to `todo` when `listId` is absent. |
+| `assignee` | A `member.id`: only items that are that member's job. |
+| `status` | `open` (default), `done` or `all`. |
+| `dueBefore`, `dueAfter` | Inclusive bounds, each a day (`2027-03-09`) or an instant. |
+| `updatedSince` | An instant: only items changed at or after it. |
+| `limit` | 1 to 200, default 50. |
+| `cursor` | `nextCursor` from the previous page. |
+
+Each item is the shape `GET /lists/{id}/items` returns, plus `listName` and
+`sectionName`. Here the items come from several lists and no `sections` array
+comes with them, so both names follow the rule above: an id you could not
+resolve from the same response gets its name beside it.
+
+**Order:** soonest `due` first, undated items last, ties by `id`. **Paging:**
+`nextCursor` is `null` on the last page; otherwise send it back as `cursor`.
+It marks a place in that order rather than an offset, so an item ticked off
+between two pages does not make the next page skip one. Treat it as opaque.
+
+**Due bounds:** when the bound and the item's `due` are both instants they
+compare as instants. When either is a day, both compare as days, an instant
+becoming its day in the key owner's zone (`GET /whoami`). So
+`dueBefore=2027-03-09` keeps an item due at 3pm that day. An item with no `due`
+is left out once either bound is sent.
+
+A `listId` that is not your household's answers 404, the same as the per-list
+read. An `assignee` that is not in your household matches nothing.
+
 ### `due` carries day-versus-moment in its FORM
 
 | Value | Means |
@@ -839,6 +1013,63 @@ Phase 2: `GET|POST /places` and `POST /places/{id}/archive` (`places`),
 /favorites` and `POST /favorites/{id}/plan` (`favorites`), `GET /meals/ideas`
 (`meals-ideas`), `GET /meals/{id}/check`, `POST /meals/{id}/add-to-list`,
 `POST /meals/{id}/prep/{prepId}/complete`.
+
+Gatherings, reading:
+`GET /gatherings` → `200 { "gatherings": [ … ] }`, newest first, each with
+`id`, `title`, `targetType` (`meal`, `event`, or null for one made from scratch), `targetId` (null with it), `date` and `time`
+as words, `url` (the guest page), `enabled`, `guests` (people coming),
+`answered`, `waiting` and `walkIns`. `GET /gatherings/{id}` →
+`200 { "gathering": { … } }` adds `gateTestUntil` (when the gate button's
+test mode ends, or null), `host`, `arrival`, `address`, `gateCode`,
+`notes`, `menu` (the gathering's own dishes), `menuNote` (or null),
+`fromHosts`, `guestItems` (`[{ what, who }]`), `invitees` (each with `family`, the names the hosts listed
+for that guest; `host`, true on the hosts' one shared answer (named for all
+of them), listed only once they have answered; `canOpenGate`, whether they may use the
+gate button, always true for a host; and
+`answer` or null. An answer has `coming`, `headcount`, `party` (the names
+coming with the guest; when not empty, `headcount` is 1 + its length, except
+on the hosts' answer, where it is every host plus its length) and
+`bringingItems`, a list of strings), `walkIns` (answers from before only the
+hosts could add guests; each with `bringingItems`), `bringing` (`[{ who, what }]`, one entry per
+thing anybody is bringing: what's coming) and `comments` (`host: true` for the
+household's own). Both need `meals:read`; a gathering for an event also needs
+`calendar:read`, and without it is absent from the list and `404` by id.
+`GET /gatherings/{id}` also has the fields a write takes, as they are saved:
+`linkName`, `day`, `arriveAt`, `eatAt`, `endsAt` (wall times, `"18:00"`),
+`timezone`, `theme`, `hostMembershipIds` (null: every owner and admin),
+`arrivalNote`, `gettingIn` (the same words as `gateCode`) and `dishes`
+(`[{ id, name }]`). `GET /gatherings/{id}/reminder` → `200 { "reminder": {
+id, title, url, enabled, waiting: [{ id, name }], text } }`: who has not
+answered, and a text to paste. It sends nothing.
+
+Gatherings, writing (`gatherings:write`, and the key's owner must be an owner
+or admin of the household, else `403`). Each answers `{ "gathering": … }` as
+the read does, without `gateCode`, `gateTestUntil` and `canOpenGate`, and the
+household's open screens follow.
+
+```
+POST   /gatherings                               make one
+PATCH  /gatherings/{id}                          its own fields
+DELETE /gatherings/{id}                          { "deleted": { id, title, date, url } }
+POST   /gatherings/{id}/invitees                 { "invitees": [{ name, family }] }
+PATCH  /gatherings/{id}/invitees/{inviteeId}     name, family, beforeId, afterId
+DELETE /gatherings/{id}/invitees/{inviteeId}     adds "removed"; a walkIns id works too
+PATCH  /gatherings/{id}/invitees/{inviteeId}/answer   coming, headcount, party, bringingItems
+DELETE /gatherings/{id}/invitees/{inviteeId}/answer   adds "cleared"
+POST   /gatherings/{id}/dishes                   { "dishes": ["Ham"] }
+PATCH  /gatherings/{id}/dishes/{dishId}          name, beforeId, afterId
+DELETE /gatherings/{id}/dishes/{dishId}          adds "removed"
+POST   /gatherings/{id}/comments                 { "text" }, as the key's owner
+DELETE /gatherings/{id}/comments/{commentId}     adds "removed"
+```
+
+`inviteeId` can be `hosts` for the hosts' one shared answer. `POST /gatherings`
+takes a `title`, or a `targetType` and `targetId` to make it from; every field
+`PATCH` takes; `dishes`, `invitees` and an `idempotencyKey`. Its page is on
+unless `enabled` is `false`. It adds `created` (`false` when there already was
+one, which is returned unchanged) and `missing`, the fields nobody gave; no
+date or time is ever guessed. The gate button's settings are not writable, and
+`message` says when a new time or other hosts moved it.
 
 Phase 3: `GET /dinner/suggestions?day=` (`dinner-suggestions`): at most four,
 each with one checkable reason; nothing is planned. The card's `timeline`
@@ -950,7 +1181,7 @@ Not a query parameter. It sits alongside the fields being changed:
 | `scope` | Means |
 |---|---|
 | `"this"` | Only this occurrence. It is taken out of the repeat and changed on its own |
-| `"following"` | This one and every one after it. The old repeat ends the millisecond before |
+| `"following"` | This one and every one after it. The old repeat ends the millisecond before A repeat made with `count` keeps its total: six lessons changed at the third are two and four |
 | `"all"` | The whole series, shifted by however far this occurrence moved |
 
 **Required on every `PATCH`** — including a bare series id, and including an
@@ -1120,6 +1351,30 @@ The refusal does not distinguish an id that exists nowhere from one belonging
 to another household. Saying which would confirm that an id is real, and that
 is how rosters get enumerated one guess at a time.
 
+**A pet cannot be an assignee.** `GET /members` lists pets beside people, with
+`kind: "pet"`; naming one answers 400 and says so. The assignee is the member
+told when the item falls due, and a pet has nobody to tell.
+
+### `POST /lists/{id}/items` with `externalKey` → `201 { "id" }` or `200 { "id", "updated": true }`
+
+```json
+{ "externalKey": "cos:hm:hvac-filter-2026-12", "text": "Change the HVAC filter",
+  "due": "2027-03-09" }
+```
+
+`externalKey` is your own stable name for an item, 1 to 64 characters. **The
+same key on the same list is always the same item, with no expiry.** The first
+send adds it (`201`). Every later send changes that item in place (`200`,
+`updated: true`): the fields you send change, and its position, its section
+unless you send one, and whether it is ticked stay as they are.
+
+The item's `id` is derived from the list and the key, so it is the same on
+every reply; you do not need to keep it. The same key on another list is a
+different item. Do not send `id` with `externalKey` (400).
+
+Refused with **409**: a key whose item was deleted (it is not brought back;
+use a new key), and a key whose item has since been moved to another list.
+
 ### Sections — the shops on a list
 
 ```
@@ -1262,6 +1517,7 @@ Every field, derived from the handlers rather than from intent.
 | `travelFrom` | `string \| null` | `"home"`, the address the drive was worked out from, or null. Sent only with `travelMinutes`; a `travelMinutes` without it clears it |
 | `color` (events) | `string \| null` | `"hue:tone:chroma"`; null means no choice made |
 | `status` (events) | `"confirmed" \| "tentative" \| "cancelled"` | Never null |
+| `busy` (events) | `boolean` | Never null. `false` only when its subscribed calendar marks it free. Read-only |
 | `repeat` | `object \| null` | `{ frequency, interval, weekdays[], endsOn, count }`; `frequency: "custom"` when the pattern cannot be said this way. Create-only |
 | `start`, `end` | `string` | ISO 8601 instant, always — even when `isAllDay` |
 | `timezone` | `string` | IANA name, the event's own |
@@ -1304,7 +1560,7 @@ That is what it is for, and it is a real answer rather than an inference.
 
 ## 10. Fixtures
 
-`fixtures/api-v1/` in the Calendora repository — **76 request/response pairs**,
+`fixtures/api-v1/` in the Calendora repository — **81 request/response pairs**,
 generated by replaying real requests through the real handlers, covering every
 endpoint above and every failure in §2 and §7.
 
@@ -1313,6 +1569,15 @@ own build too, so a contract change breaks the build of whoever made it before
 it reaches you.
 
 The pairs for this release's change:
+- **Items across lists:** `items-filtered` (one list, everything, two to a
+  page, with a `nextCursor`) and `items-open-due-by` (open shopping items due
+  by a day).
+- **Keyed items:** `write-item-keyed` adds one under a key and
+  `write-item-keyed-again` sends the same key with changes.
+- **Changed:** `error-position-in-body` lists `externalKey` among the fields
+  the route accepts.
+
+The pairs for the release before it:
 - **Chores:** `list-items` and `list-items-after-check` carry `repeats`, and `lists`
   counts the new item.
 - **Tags and drives:** `events`, `event-one`, `events-filtered-by-member` and

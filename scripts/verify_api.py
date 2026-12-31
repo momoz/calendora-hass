@@ -57,7 +57,7 @@ DOCUMENTED = {
         "id", "eventId", "occurrenceKey", "title", "description", "location",
         "icon", "isAllDay", "start", "end", "timezone", "repeats", "importance",
         "travelMinutes", "attendeeIds", "repeat", "readonly", "travelFrom",
-        "color", "status", "tags", "updatedAt",
+        "color", "status", "tags", "updatedAt", "busy",
     },
     "lists": {
         "id", "name", "description", "type", "color", "icon", "isArchived",
