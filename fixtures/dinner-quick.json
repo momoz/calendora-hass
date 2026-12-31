@@ -1,5 +1,5 @@
 {
-  "describes": "A quick dinner: \"Mike's making\", no serve time asked for.",
+  "describes": "A quick dinner: \"Owen's making\", no serve time asked for.",
   "request": {
     "method": "GET",
     "path": "/api/v1/dinner?day=2027-03-09",
@@ -23,17 +23,17 @@
             "label": "Quick",
             "headline": "Quick · Quesadillas",
             "owner": {
-              "id": "fx-member-mike",
-              "name": "Mike",
+              "id": "fx-member-owen",
+              "name": "Owen",
               "verb": "making"
             },
-            "ownerPhrase": "Mike's making",
+            "ownerPhrase": "Owen's making",
             "diners": {
               "ids": [
-                "fx-member-mike",
-                "fx-member-donna"
+                "fx-member-owen",
+                "fx-member-clara"
               ],
-              "names": "Mike & Donna",
+              "names": "Owen & Clara",
               "source": "usual"
             },
             "serveAt": null,
@@ -58,7 +58,7 @@
             "cookedAt": null,
             "leftoverOf": null,
             "dinersPrefix": "",
-            "sentence": "Dinner: quick, quesadillas, Mike's making",
+            "sentence": "Dinner: quick, quesadillas, Owen's making",
             "plainWords": false,
             "place": null,
             "orderBy": null,

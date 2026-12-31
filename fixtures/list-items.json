@@ -43,12 +43,12 @@
           "isChecked": false,
           "sectionId": null,
           "position": "a1",
-          "assignedMembershipId": "fx-member-mike",
+          "assignedMembershipId": "fx-member-owen",
           "repeats": true,
           "listId": "fx-list-shopping",
           "completedAt": null,
           "updatedAt": "<stamp>",
-          "assigneeName": "Mike",
+          "assigneeName": "Owen",
           "due": "2027-03-11"
         },
         {

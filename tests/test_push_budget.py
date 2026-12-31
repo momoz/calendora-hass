@@ -26,7 +26,7 @@ from custom_components.calendora.push_budget import (
     async_register_push_budget,
 )
 
-TRIP = "calendora_shop_mike"
+TRIP = "calendora_shop_owen"
 
 
 async def _spend(hass: HomeAssistant, **data) -> dict:
@@ -100,20 +100,20 @@ async def test_two_people_shopping_have_separate_budgets(hass: HomeAssistant) ->
     """§6's "two people, one list": both loops run independently.
 
     The trip key is the notification tag, which is one per person per trip, so
-    Donna exhausting her budget must not silence Mike's card mid-aisle.
+    Clara exhausting her budget must not silence Owen's card mid-aisle.
     """
     for _ in range(9):
         await _spend(hass, reset=False)
     assert (await _spend(hass))["allowed"] is False
 
-    donna = await hass.services.async_call(
+    clara = await hass.services.async_call(
         DOMAIN,
         SERVICE_SHOP_PUSH_BUDGET,
-        {"trip": "calendora_shop_donna", "reset": True},
+        {"trip": "calendora_shop_clara", "reset": True},
         blocking=True,
         return_response=True,
     )
-    assert donna["allowed"] is True and donna["count"] == 1
+    assert clara["allowed"] is True and clara["count"] == 1
 
 
 async def test_the_limit_is_honoured_and_bounded(hass: HomeAssistant) -> None:

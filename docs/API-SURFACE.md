@@ -1,7 +1,7 @@
 # Calendora `/api/v1` — the third-party surface
 
-**Source:** `momoz/calendora` @ `954ba82` (this change is the commit after it)
-**Contract fingerprint:** `ad5fd12f7b4f4677` — see §10
+**Source:** `momoz/calendora` @ `f88407f` (this change is the commit after it)
+**Contract fingerprint:** `ee68572857accf1c` — see §10
 **Regenerated:** 2026-12-30
 
 This is the whole of what a third-party client is promised. Nothing outside this
@@ -15,6 +15,11 @@ route inventory, the sync protocol, and anything unsettled.
 
 ## What changed since the last extract
 
+- **The fixtures use an invented household** (no change to any field; new
+  fingerprint, so copy the whole directory again). Ids that carried a name
+  changed with it: the two members are `fx-member-owen` and
+  `fx-member-clara`, the person is `fx-person-nora`. The household's name,
+  the birthday, the work calendar's name and two place names are new too.
 - **Gatherings can be changed** (new endpoints, a new scope and new fields;
   no fixtures, fingerprint unchanged). Everything the app can do with a
   gathering except its gate button, under the new **`gatherings:write`**,
@@ -53,7 +58,7 @@ route inventory, the sync protocol, and anything unsettled.
 - **Gatherings: the hosts answer as one party** (no new fields; no
   fixtures, fingerprint unchanged). In `GET /gatherings/{id}` there is at
   most one invitee with `host: true`: the hosts' shared answer, named for
-  all of them ("Mike & Donna"). Its `headcount` counts every host once plus
+  all of them ("Owen & Clara"). Its `headcount` counts every host once plus
   the names in its `party`, so it is not 1 + the party's length when more
   than one person hosts. The household chooses who hosts each gathering.
   See §6a.
@@ -977,7 +982,7 @@ each reads as on Today. A meal: `id`, `day`, `slot`, `recipeId`, `text`,
 The dinner card for a day, today in the key owner's zone when `day` is left
 out. `state` (`unplanned` | `planned` | `done`), `headline` (the sensor's state;
 `"Not planned"`), `digestLine`, `meals[]` (each with `headline`, `line`,
-`label`, `ownerPhrase` — "Mike's cooking" — `diners { ids, names, source }`,
+`label`, `ownerPhrase` — "Owen's cooking" — `diners { ids, names, source }`,
 `serveAt`, `serveTz`, `dishes`, `placeText`, `notes`, `cookedAt`, `sentence`
 for a voice answer), and `phase` / `placement` / `tomorrow` for today only
 (null on other days). Fixtures: `dinner-cook`, `dinner-quick`,

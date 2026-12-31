@@ -23,17 +23,17 @@
             "label": "Takeout",
             "headline": "Takeout · Pizza, wings from Mario's · 6:00",
             "owner": {
-              "id": "fx-member-donna",
-              "name": "Donna",
+              "id": "fx-member-clara",
+              "name": "Clara",
               "verb": "picking up"
             },
-            "ownerPhrase": "Donna's picking up",
+            "ownerPhrase": "Clara's picking up",
             "diners": {
               "ids": [
-                "fx-member-mike",
-                "fx-member-donna"
+                "fx-member-owen",
+                "fx-member-clara"
               ],
-              "names": "Mike & Donna",
+              "names": "Owen & Clara",
               "source": "usual"
             },
             "serveAt": "18:00",
@@ -69,7 +69,7 @@
             "cookedAt": null,
             "leftoverOf": null,
             "dinersPrefix": "",
-            "sentence": "Dinner: takeout, pizza, wings, at 6:00, Donna's picking up",
+            "sentence": "Dinner: takeout, pizza, wings, at 6:00, Clara's picking up",
             "plainWords": false,
             "place": null,
             "orderBy": null,

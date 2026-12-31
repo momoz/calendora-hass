@@ -12,8 +12,8 @@
     "body": {
       "members": [
         {
-          "id": "fx-member-mike",
-          "name": "Mike",
+          "id": "fx-member-owen",
+          "name": "Owen",
           "kind": "person",
           "color": "blue",
           "role": "owner",
@@ -21,8 +21,8 @@
           "personId": null
         },
         {
-          "id": "fx-member-donna",
-          "name": "Donna",
+          "id": "fx-member-clara",
+          "name": "Clara",
           "kind": "person",
           "color": "pink",
           "role": "member",

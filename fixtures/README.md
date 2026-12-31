@@ -39,7 +39,7 @@ Real ids are opaque UUIDv7. **Do not parse one.**
 
 | File | What it pins |
 |---|---|
-| `events.json` | Occurrences, not rules. A weekly repeat expands; `fx-event-gym:2027-03-09` has an empty `attendeeIds` because Donna dropped out of that one Tuesday |
+| `events.json` | Occurrences, not rules. A weekly repeat expands; `fx-event-gym:2027-03-09` has an empty `attendeeIds` because Clara dropped out of that one Tuesday |
 | `events-filtered-by-member.json` | `?member=` keeps occurrences with **nobody** on them — those belong to the whole household and are never filtered out by a person |
 | `events-max-range.json` | Exactly 400 days is accepted, and both ends are inclusive (`GAP-005`) |
 | `list-items.json` | `due` is `"2027-03-11"` for a DAY and an ISO instant for a moment. The form is the meaning (`GAP-002`) |

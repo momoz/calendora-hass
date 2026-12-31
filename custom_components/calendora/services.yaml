@@ -8,7 +8,7 @@ shop_push_budget:
   fields:
     trip:
       required: true
-      example: calendora_shop_mike
+      example: calendora_shop_alex
       selector:
         text:
     max:

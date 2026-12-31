@@ -24,11 +24,11 @@
       },
       "household": {
         "id": "fx-household",
-        "name": "The Olsens"
+        "name": "The Fairweathers"
       },
       "member": {
-        "id": "fx-member-mike",
-        "name": "Mike",
+        "id": "fx-member-owen",
+        "name": "Owen",
         "role": "owner"
       },
       "timezone": {

@@ -37,11 +37,11 @@ from .conftest import DinnerFixture
 from .const import API_KEY
 from .producer import body, pair, require
 
-CALENDAR = "calendar.the_olsens"
-MIKE_LEAVE_BY = "sensor.the_olsens_mike_leave_by"
-DONNA_LEAVE_BY = "sensor.the_olsens_donna_leave_by"
-DINNER = "sensor.the_olsens_tonights_dinner"
-CHORES = "sensor.the_olsens_chores_due"
+CALENDAR = "calendar.the_fairweathers"
+OWEN_LEAVE_BY = "sensor.the_fairweathers_owen_leave_by"
+CLARA_LEAVE_BY = "sensor.the_fairweathers_clara_leave_by"
+DINNER = "sensor.the_fairweathers_tonights_dinner"
+CHORES = "sensor.the_fairweathers_chores_due"
 LEAVE_BY_ROUTE = re.compile(r"/api/v1/events/[^/]+/leave-by$")
 
 TAGS_GAP = "no tagged occurrence in `events` (filed with this change)"
@@ -210,17 +210,17 @@ async def test_an_event_without_a_drive_is_skipped_for_the_next_with_one(
 ) -> None:
     """§4: no `travelMinutes` is no leave time, so it is not the answer.
 
-    Mike's next event is the household-wide "Contested", which has no drive;
+    Owen's next event is the household-wide "Contested", which has no drive;
     the one after with a drive is the household gym session. Answering with
     "Contested" would be an `unknown` on a morning he does have to set off.
     """
     occurrences = _occurrences()
-    mikes = [o for o in occurrences if not o["attendeeIds"] or "fx-member-mike" in o["attendeeIds"]]
-    assert mikes[0]["travelMinutes"] is None, "the producer's order changed; re-read this test"
-    driven = next(o for o in mikes if o["travelMinutes"] is not None and not o["isAllDay"])
+    owens = [o for o in occurrences if not o["attendeeIds"] or "fx-member-owen" in o["attendeeIds"]]
+    assert owens[0]["travelMinutes"] is None, "the producer's order changed; re-read this test"
+    driven = next(o for o in owens if o["travelMinutes"] is not None and not o["isAllDay"])
     await _setup(hass, aioclient_mock)
 
-    state = hass.states.get(MIKE_LEAVE_BY)
+    state = hass.states.get(OWEN_LEAVE_BY)
     assert state.attributes["event_id"] == driven["id"]
     assert dt_util.parse_datetime(state.state) == dt_util.parse_datetime(
         driven["start"]
@@ -243,10 +243,10 @@ async def test_the_words_are_calendoras_and_asked_for_by_occurrence(
     )
     expected = sorted(
         f"/api/v1/events/{hass.states.get(entity_id).attributes['event_id']}/leave-by"
-        for entity_id in (MIKE_LEAVE_BY, DONNA_LEAVE_BY)
+        for entity_id in (OWEN_LEAVE_BY, CLARA_LEAVE_BY)
     )
     assert asked == expected
-    assert hass.states.get(DONNA_LEAVE_BY).attributes["words"] == body("event-leave-by")["words"]
+    assert hass.states.get(CLARA_LEAVE_BY).attributes["words"] == body("event-leave-by")["words"]
 
 
 async def test_a_failed_leave_by_read_costs_the_words_not_the_time(
@@ -255,7 +255,7 @@ async def test_a_failed_leave_by_read_costs_the_words_not_the_time(
     """A refused `/leave-by` must not take the sensor, or the refresh, with it."""
     await _setup(hass, aioclient_mock, leave_by="error-patch-missing-event")
 
-    state = hass.states.get(DONNA_LEAVE_BY)
+    state = hass.states.get(CLARA_LEAVE_BY)
     assert state.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE)
     assert state.attributes["words"] is None
     assert hass.states.get(CALENDAR).state not in (STATE_UNAVAILABLE, STATE_UNKNOWN)
@@ -272,7 +272,7 @@ async def test_leave_by_is_start_minus_the_drive(
     await _setup(hass, aioclient_mock)
 
     entity_id = (
-        DONNA_LEAVE_BY if "fx-member-donna" in driven["attendeeIds"] else MIKE_LEAVE_BY
+        CLARA_LEAVE_BY if "fx-member-clara" in driven["attendeeIds"] else OWEN_LEAVE_BY
     )
     state = hass.states.get(entity_id)
     expected = dt_util.parse_datetime(driven["start"]) - timedelta(

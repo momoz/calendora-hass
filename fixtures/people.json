@@ -12,13 +12,13 @@
     "body": {
       "people": [
         {
-          "id": "fx-person-kayla",
-          "name": "Kayla",
-          "firstName": "Kayla",
+          "id": "fx-person-nora",
+          "name": "Nora",
+          "firstName": "Nora",
           "lastName": null,
           "kind": "person",
           "relationship": "Daughter",
-          "birthday": "--08-11",
+          "birthday": "--02-17",
           "color": "green"
         }
       ]

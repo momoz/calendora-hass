@@ -10,7 +10,7 @@
   "response": {
     "status": 400,
     "body": {
-      "error": "\"Work\" is on this event because the calendar \"Mike's work\" tags everything it brings in. It cannot come off one event; change the calendar's tag in Calendora's settings instead.",
+      "error": "\"Work\" is on this event because the calendar \"Owen's work\" tags everything it brings in. It cannot come off one event; change the calendar's tag in Calendora's settings instead.",
       "code": "bad_request"
     }
   }

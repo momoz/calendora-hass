@@ -42,14 +42,15 @@ and it becomes a gap.
 *Overwritten by every checkpoint. Last: 2026-12-30.*
 
 **Version.** 0.6.0, released on GitHub 2026-12-30, tag `0.6.0` on `2b9f0c8`, branch
-`main`. Nothing unreleased. Whether Mike's own Home Assistant has it yet was not
+`main`. Unreleased since: the fixtures' invented household, which changes nothing
+a household sees, so it needs no release of its own. Whether Mike's own Home Assistant has it yet was not
 checked.
 
 **Finished: f28, release 0.6.0.** It carries event tags, leave-by, tonight's
 dinner, chores due, the free-event clash fix, the fix for a shop silenced by an
 unrelated notification button, unsaved ticks (#113), Home Assistant's half of the
-Live Activity (#148), and the release check (#198). Contract: calendora
-`4ba9f9f`, fingerprint `ad5fd12f7b4f4677`, 81 pairs.
+Live Activity (#148), and the release check (#198). Contract now: calendora
+`87de41c`, fingerprint `ee68572857accf1c`, 81 pairs, all with invented names.
 
 **Tested.** Full suite: 477 passed. CI green on `2b9f0c8` (pytest, hassfest,
 HACS). It loaded in a throwaway Home Assistant, and three reloads kept the same
@@ -72,8 +73,7 @@ real phone, and whether the phone app drops or delays a tap made without signal.
 - The dinner sensor appears only with a key that can read meals.
 - The Live Activity is off on Calendora's server. Commander asks Mike for it.
 
-- The vendored fixtures use names that should be invented ones. Commander has been
-  told; the fix is in calendora's generator, then vendor again. Never edit them here.
+- The old names are still in the git history, which stays as it is.
 
 **Unfinished or uncommitted work.** None.
 

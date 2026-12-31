@@ -26,10 +26,10 @@
             "ownerPhrase": null,
             "diners": {
               "ids": [
-                "fx-member-mike",
-                "fx-member-donna"
+                "fx-member-owen",
+                "fx-member-clara"
               ],
-              "names": "Mike & Donna",
+              "names": "Owen & Clara",
               "source": "usual"
             },
             "serveAt": null,

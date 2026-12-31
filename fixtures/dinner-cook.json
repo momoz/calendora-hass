@@ -23,17 +23,17 @@
             "label": "Cook at home",
             "headline": "Cook at home · Filet, green beans, mashed potatoes · 6:30",
             "owner": {
-              "id": "fx-member-mike",
-              "name": "Mike",
+              "id": "fx-member-owen",
+              "name": "Owen",
               "verb": "cooking"
             },
-            "ownerPhrase": "Mike's cooking",
+            "ownerPhrase": "Owen's cooking",
             "diners": {
               "ids": [
-                "fx-member-mike",
-                "fx-member-donna"
+                "fx-member-owen",
+                "fx-member-clara"
               ],
-              "names": "Mike & Donna",
+              "names": "Owen & Clara",
               "source": "usual"
             },
             "serveAt": "18:30",
@@ -80,7 +80,7 @@
             "cookedAt": null,
             "leftoverOf": null,
             "dinersPrefix": "",
-            "sentence": "Dinner: cook at home, filet, green beans, mashed potatoes, at 6:30, Mike's cooking",
+            "sentence": "Dinner: cook at home, filet, green beans, mashed potatoes, at 6:30, Owen's cooking",
             "plainWords": false,
             "place": null,
             "orderBy": null,

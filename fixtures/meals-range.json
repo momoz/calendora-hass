@@ -40,7 +40,7 @@
               "sourceLine": "Cook at home: Filet, Green Beans, Mashed Potatoes, BGE, 6:30",
               "serveAt": "18:30",
               "serveTz": "Europe/London",
-              "ownerMembershipId": "fx-member-mike",
+              "ownerMembershipId": "fx-member-owen",
               "dinerIds": null,
               "placeId": null,
               "placeText": null,
@@ -128,7 +128,7 @@
               "sourceLine": null,
               "serveAt": null,
               "serveTz": null,
-              "ownerMembershipId": "fx-member-mike",
+              "ownerMembershipId": "fx-member-owen",
               "dinerIds": null,
               "placeId": null,
               "placeText": null,
@@ -184,7 +184,7 @@
               "sourceLine": null,
               "serveAt": "18:00",
               "serveTz": "Europe/London",
-              "ownerMembershipId": "fx-member-donna",
+              "ownerMembershipId": "fx-member-clara",
               "dinerIds": null,
               "placeId": null,
               "placeText": "Mario's",
@@ -284,21 +284,21 @@
               "day": "2027-03-12",
               "slot": "dinner",
               "recipeId": null,
-              "text": "Out: Murph's",
+              "text": "Out: The Lantern",
               "servings": null,
               "cookedAt": null,
               "leftoverOf": null,
               "kind": "out",
               "title": null,
-              "line": "Murph's",
-              "headline": "Out · Murph's · 6:00",
+              "line": "The Lantern",
+              "headline": "Out · The Lantern · 6:00",
               "sourceLine": null,
               "serveAt": "18:00",
               "serveTz": "Europe/London",
               "ownerMembershipId": null,
               "dinerIds": null,
               "placeId": null,
-              "placeText": "Murph's",
+              "placeText": "The Lantern",
               "orderText": null,
               "fulfillment": null,
               "notes": null,
@@ -309,10 +309,10 @@
             }
           ],
           "lines": [
-            "Dinner (out): Murph's"
+            "Dinner (out): The Lantern"
           ],
           "headlines": [
-            "Out · Murph's · 6:00"
+            "Out · The Lantern · 6:00"
           ]
         },
         {

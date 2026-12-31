@@ -19,30 +19,30 @@
           {
             "id": "fx-meal-out",
             "kind": "out",
-            "line": "Murph's",
+            "line": "The Lantern",
             "label": "Out",
-            "headline": "Out · Murph's · 6:00",
+            "headline": "Out · The Lantern · 6:00",
             "owner": null,
             "ownerPhrase": null,
             "diners": {
               "ids": [
-                "fx-member-mike",
-                "fx-member-donna"
+                "fx-member-owen",
+                "fx-member-clara"
               ],
-              "names": "Mike & Donna",
+              "names": "Owen & Clara",
               "source": "usual"
             },
             "serveAt": "18:00",
             "serveTz": "Europe/London",
             "dishes": [],
-            "placeText": "Murph's",
+            "placeText": "The Lantern",
             "orderText": null,
             "fulfillment": null,
             "notes": null,
             "cookedAt": null,
             "leftoverOf": null,
             "dinersPrefix": "",
-            "sentence": "Dinner: out, Murph's, at 6:00",
+            "sentence": "Dinner: out, The Lantern, at 6:00",
             "plainWords": false,
             "place": null,
             "orderBy": null,
@@ -54,8 +54,8 @@
             "rain": null
           }
         ],
-        "headline": "Out · Murph's · 6:00",
-        "digestLine": "Dinner · Out · Murph's · 6:00",
+        "headline": "Out · The Lantern · 6:00",
+        "digestLine": "Dinner · Out · The Lantern · 6:00",
         "tomorrow": null,
         "away": []
       }
