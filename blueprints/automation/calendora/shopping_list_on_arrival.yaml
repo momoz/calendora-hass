@@ -345,7 +345,22 @@ actions:
   # `hass.states.async_set(TODO_ENTITY, n, {"items": [...]})` — inventing a state
   # shape this integration does not produce. The author supplied the input again,
   # and this time it was the shape of his own entity.
+  # A list goes unavailable when Calendora could not be reached, and stays that
+  # way until the next refresh, which can be half an hour off. Ask again now:
+  # somebody is standing in a shop.
+  - if:
+      - condition: template
+        value_template: "{{ states(list_entity) in ['unavailable', 'unknown'] }}"
+    then:
+      - action: homeassistant.update_entity
+        continue_on_error: true
+        data:
+          entity_id: !input todo_entity
+
+  # `continue_on_error` because reading an unavailable list is an error, and an
+  # error here ended the run: a tap then got silence, which reads as "saved".
   - action: todo.get_items
+    continue_on_error: true
     target:
       entity_id: !input todo_entity
     data:
@@ -355,7 +370,11 @@ actions:
   - variables:
       # Recomputed on every branch, so a tap acts on the list as it stands
       # rather than as it was when the card was sent.
-      outstanding: "{{ todo_result[list_entity]['items'] }}"
+      list_was_read: "{{ todo_result is defined and list_entity in todo_result }}"
+      outstanding: "{{ todo_result[list_entity]['items'] if list_was_read else [] }}"
+      # Ids of a tap's items that Calendora did not save. Only the ticking
+      # branch fills it; `&shop_card` reads it everywhere.
+      not_saved: []
       showing: "{{ outstanding[:item_limit | int] }}"
       remaining: "{{ (outstanding | count) - (outstanding[:item_limit | int] | count) }}"
       shop_name: >-
@@ -420,6 +439,27 @@ actions:
             after: !input quiet_until
             before: !input quiet_from
         sequence:
+          # Offer the trip to Calendora, which may show the list on the Lock
+          # Screen. Optional in every way: off, refused or unreachable all mean
+          # the card below goes out as it always did. It stays quiet only when
+          # the Live Activity really reached the phone, because two lists at
+          # once is worse than either, or when the shopper already pressed STOP
+          # on it here today.
+          - action: calendora.shop_trip_start
+            continue_on_error: true
+            data:
+              list: !input todo_entity
+              trip: "{{ notification_tag }}"
+              person: !input person
+              zone: !input shop_zone
+              shop: "{{ state_attr(shop_entity, 'friendly_name') or 'The shop' }}"
+              member_id: "{{ state_attr(member_entity, 'member_id') }}"
+            response_variable: live_activity
+
+          - condition: template
+            value_template: >-
+              {{ not (live_activity is defined and live_activity.quiet) }}
+
           # §6: the trip starts here, so the budget starts here. `reset` is what
           # makes the cap per-trip rather than per-lifetime — without it the
           # eighth notification this household ever received would be its last.
@@ -459,13 +499,19 @@ actions:
             # there is. Nothing load-bearing lives below it.
             title: >-
               {{ shop_name }} —
-              {{ 'last one' if outstanding | count == 1
-                 else (outstanding | count) ~ ' things' }}
+              {% if not_saved %}{{ not_saved | count }} not saved
+              {%- else %}{{ 'last one' if outstanding | count == 1
+                 else (outstanding | count) ~ ' things' }}{% endif %}
             # The second sentence is designed to be cut off. Android collapses
             # to one line and the watch long look cuts around there, so it is
             # a separate sentence rather than a clause.
+            #
+            # After a tick Calendora did not save, that comes first: the shopper
+            # believes those items are done. It claims only what Home Assistant
+            # knows. A tap made with no signal never arrives here at all.
             message: >-
-              {{ showing | map(attribute='summary') | join(', ') }}.
+              {% if not_saved %}Calendora didn't save your tick, so try again. Still on the list: {% endif %}
+              {{- showing | map(attribute='summary') | join(', ') }}.
               {%- if remaining > 0 %} Then {{ remaining }} more.{% endif %}
             data:
               # iOS and watchOS only; Android drops it.
@@ -498,7 +544,7 @@ actions:
               # keeps the set stable while the contents change. Android shows
               # the first three and drops the fourth, which is why the deep
               # link is also on the card itself.
-              actions:
+              actions: &shop_buttons
                 - action: CALENDORA_SHOP_GOT_BATCH
                   title: Got these
                   icon: "sfsymbols:checkmark"
@@ -555,6 +601,13 @@ actions:
             data:
               tag: "{{ notification_tag }}"
 
+          # Off the Lock Screen too, if it is there.
+          - action: calendora.shop_trip_end
+            continue_on_error: true
+            data:
+              list: !input todo_entity
+              trip: "{{ notification_tag }}"
+
           # Then sleep until midnight. `mode: single` does the rest — every
           # later trigger at this zone, arrival or tap, is dropped silently
           # while this runs. That is "silent at that zone until midnight" with
@@ -600,6 +653,39 @@ actions:
                  and (now() - this.attributes.last_triggered).total_seconds()
                      <= trip_expiry_seconds }}
         sequence:
+          # The list could not be read, so there is nothing to tick against and
+          # no count to show. Say that, and hand the same buttons back.
+          - if:
+              - condition: template
+                value_template: "{{ not list_was_read }}"
+            then:
+              - action: calendora.shop_push_budget
+                data:
+                  trip: "{{ notification_tag }}"
+                  max: "{{ push_cap }}"
+                response_variable: budget
+              - condition: template
+                value_template: "{{ budget.allowed }}"
+              - domain: mobile_app
+                type: notify
+                device_id: !input notify_device
+                title: "{{ shop_name }} — not saved"
+                message: >-
+                  Calendora can't be reached, so nothing was ticked off. Try
+                  again in a minute.
+                data:
+                  tag: "{{ notification_tag }}"
+                  group: calendora-shopping
+                  push:
+                    interruption-level: active
+                    thread-id: "{{ notification_tag }}"
+                  channel: Shopping list
+                  notification_icon: "mdi:cart"
+                  action_data:
+                    item_ids: "{{ trigger.event.data.get('action_data', {}).get('item_ids', []) }}"
+                  actions: *shop_buttons
+              - stop: Calendora could not be reached
+
           - variables:
               # "Got the rest" means everything outstanding. "Got these" means
               # what the card named — which arrives in the tap's payload if the
@@ -625,18 +711,19 @@ actions:
                      | default(showing | map(attribute='uid') | list, true) }}
                 {% endif %}
 
-          - repeat:
-              for_each: "{{ ticking }}"
-              sequence:
-                # Ticking something already ticked is a no-op rather than an
-                # error — verified against the server, because two shoppers
-                # tapping the same item is the ordinary case, not the edge one.
-                - action: todo.update_item
-                  target:
-                    entity_id: !input todo_entity
-                  data:
-                    item: "{{ repeat.item }}"
-                    status: completed
+          # Ticking something already ticked is a no-op rather than an error —
+          # verified against the server, because two shoppers tapping the same
+          # item is the ordinary case, not the edge one.
+          #
+          # Not `todo.update_item`, which this used until 0.6.0. That raises when
+          # Calendora refuses, the run ended there, and the shopper got silence:
+          # exactly what a tick that worked and cleared the list looks like. This
+          # answers with what was saved and what was not.
+          - action: calendora.tick_items
+            data:
+              list: !input todo_entity
+              items: "{{ ticking }}"
+            response_variable: tick
 
           # ------------------------------------------- something comes back
           #
@@ -647,11 +734,11 @@ actions:
           # silence reads as a tap that did not take.
           #
           # The list is rebound rather than re-read. Re-reading would race the
-          # state machine: the `todo.update_item` calls above have returned, but
-          # there is no guarantee the list entity has settled, and a card that
-          # arrives only sometimes is worse than one that never arrives.
-          # Subtracting what this tap ticked is exact for the shopper's own tap,
-          # which is the only tap this branch handles.
+          # state machine: the ticks have been answered, but there is no
+          # guarantee the list entity has settled, and a card that arrives only
+          # sometimes is worse than one that never arrives. Subtracting what was
+          # SAVED is exact for the shopper's own tap, which is the only tap this
+          # branch handles, and it leaves an item that was not saved on the card.
           #
           # Another shopper ticking concurrently makes this optimistic, never
           # wrong in the other direction — and §6 already says somebody else's
@@ -661,8 +748,9 @@ actions:
           # here is what makes the replacement the same card against a shorter
           # list rather than a second card that has to be kept in step.
           - variables:
+              not_saved: "{{ tick.failed }}"
               outstanding: >-
-                {{ outstanding | rejectattr('uid', 'in', ticking) | list }}
+                {{ outstanding | rejectattr('uid', 'in', tick.saved) | list }}
               showing: "{{ outstanding[:item_limit | int] }}"
               remaining: "{{ (outstanding | count) - (outstanding[:item_limit | int] | count) }}"
 
@@ -671,6 +759,21 @@ actions:
               trip: "{{ notification_tag }}"
               max: "{{ push_cap }}"
             response_variable: budget
+
+          # Ended on the phone's Live Activity, or cleared: no further cards. An
+          # unsaved tick is still reported, because it answers a button pressed a
+          # second ago and nothing else will.
+          - action: calendora.shop_trip_status
+            continue_on_error: true
+            data:
+              list: !input todo_entity
+              trip: "{{ notification_tag }}"
+            response_variable: trip_state
+
+          - condition: template
+            value_template: >-
+              {{ not_saved | count > 0
+                 or not (trip_state is defined and trip_state.over) }}
 
           - if:
               - condition: template
@@ -783,13 +886,17 @@ actions:
                 design.
                 {% endif %}
 
-                {% if outstanding | count == 0 %}
+                {% if not list_was_read %}
+                **{{ list_entity }} could not be read.** Calendora may be
+                unreachable. Check the Calendora integration, then press Run
+                actions again.
+                {% elif outstanding | count == 0 %}
                 **{{ list_name }} has nothing outstanding on it.** An empty list
                 is silence on purpose — this never announces an absence of work.
                 Add an item and press Run actions again.
                 {% endif %}
 
 
-                Everything else looks right: the blueprint is loaded, the list
-                was read, and the phone is configured.
+                Everything else looks right: the blueprint is loaded and the
+                phone is configured.
 

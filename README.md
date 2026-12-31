@@ -128,6 +128,17 @@ you never have to open the app to find out whether the tap worked. It replaces
 the card you just cleared rather than stacking beside it, so there is only ever
 one of these waiting for you, and the buttons stay where your thumb expects them.
 
+**If a tick did not save, the card says so.** When Calendora refuses it or cannot
+be reached, the next card tells you how many were not saved and keeps them on it,
+ready to press again. The one thing it cannot tell you about is a tap your phone
+could not send: with no signal in the shop, Home Assistant does not hear it. If
+nothing comes back, take it as not saved.
+
+**The list on your Lock Screen.** Where Calendora's shopping Live Activity is
+turned on for you, arriving starts it, leaving the shop ends it, and the
+notification stays quiet while it is there. If it does not reach your phone, you
+get the notification as usual.
+
 **Tell it when the last thing is ticked.** Off by default. Switch on *"Confirm
 when the list is done"* and a single quiet card closes the trip out, instead of
 the list card simply disappearing on your last tap and leaving you unsure it

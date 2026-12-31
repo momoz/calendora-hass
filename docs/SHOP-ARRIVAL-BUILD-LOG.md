@@ -23,6 +23,105 @@ because anything forbids editing the design.
 
 ---
 
+## 2026-12-30 — unsaved ticks, and the Live Activity's half (0.6.0)
+
+**Unsaved ticks (#113).** Two cases, kept apart. Home Assistant got the tap and
+Calendora refused or did not answer: `calendora.tick_items` answers with what was
+saved and what was not, and the next card says so. An unavailable list is asked
+for again first, then reported. The phone had no signal: Home Assistant never
+hears of the tap, and nothing here can know. Whether the Companion app drops such
+a tap or sends it later is **not verified**; a phone in airplane mode would tell.
+The README says what silence means instead.
+
+**Live Activity (#148).** `shop_trip.py` calls `/shop-trips` on arrival, ends the
+trip on leaving the zone or on "Not shopping", and checks it before a
+replacement card. The server ends an idle trip itself after 90 minutes. The card
+stays quiet only when Calendora reports at least one delivery; every other
+answer sends it as before. STOP on the Live Activity silences that shop until
+midnight, like STOP on the card.
+
+Leaving is watched in the integration and not with a `zone.left` trigger: a
+trigger is a run, and a run would restart the revisit window after merely
+driving past. **Never run end to end on a phone.**
+
+**Cost of the quiet card:** the Apple Watch card with its four buttons is what
+the shopper gives up while the Live Activity is on.
+
+---
+
+## 2026-12-30 — another notification's button could silence a shop
+
+The revisit window asks when this automation last ran. Every notification button
+pressed in the house was a run, so one unrelated tap kept the next arrival
+silent for up to two hours. The tag check now sits in the automation's own
+`conditions:`, where a refusal is not a run. Households have to import the
+blueprint again to get it.
+
+---
+
+## 2026-08-22 — the first real trips, read off the traces
+
+Real arrivals have now fired this automation, read from traces rather than from
+anyone's account. The zone trigger fires after the dwell, `todo.get_items`
+returns the actual list, the quiet-hours window passes, the push budget answers
+from Home Assistant's own `Store`, and the notify step runs clean. One list was
+longer than the card, so "and N more" has run on real data.
+
+**Not shown:** that the dwell suppresses a drive-past (a correct non-send leaves
+no trace), that anybody has tapped a button (there is no such run), or that a
+card arrived on a phone (Home Assistant only knows that it sent).
+
+**A blueprint can be instantiated twice against the same person and zone**, and
+one household did: two identical cards per arrival, sharing one trip key and
+spending the push budget twice. The design never considered that shape.
+
+---
+
+## 2026-08-14 — the release process now opens the artifact (#198)
+
+The three-release failure had a three-part answer written down at the time. Two
+shipped: the README carries the import step as a required step, and a Repairs
+notice fires in a household that has the integration and not the blueprint. The
+third — **verify the artifact, not the commit** — had never been built, and the
+gap it leaves is invisible by construction.
+
+**The state before this.** `validate.yml` checks out the tree, runs hassfest,
+the suite and the HACS action, and goes green. Every check this repository owned
+read the working tree. **Nothing had ever fetched the thing a household
+receives.** So: if a tag were published with the blueprint missing, with
+`manifest.json` naming a version other than the tag, or with the import URL
+pointing at a file renamed on `main` — what would look different here? Nothing.
+That is the same silent-success shape as the blueprint that never loaded, one
+layer out.
+
+**What runs now** (`.github/workflows/release-artifact.yml`, on publication, on
+demand, and weekly):
+
+1. `scripts/verify_release_artifact.py` — the tag has a **published release**
+   (a tag with no release offers HACS nothing while reading as shipped); the
+   archive downloads; `custom_components/calendora` is in it; the manifest
+   version **equals the tag**; `hacs.json` still describes the real layout; the
+   blueprint is in the archive and parses; and the `IMPORT_URL` compiled into
+   **the downloaded copy** of `blueprint_check.py` resolves and serves a
+   blueprint.
+2. The archive's **own tests**, run from inside the unpacked tree — so
+   `test_blueprint_configures.py`, the gate that cost the fourth release in a
+   row, validates the **downloaded** blueprint against the **downloaded**
+   integration rather than the working tree.
+
+**Reported, never fatal:** the import URL points at `main` by design, so between
+releases it legitimately serves something newer than the release. A household
+importing main's blueprint against an older installed integration is a real
+hazard — a blueprint can call a service that version does not ship, which is
+exactly what `calendora.shop_push_budget` would have been a week ago — so the
+divergence is printed loudly instead of being swallowed or treated as a fault.
+
+**The checks are pure functions over a tree, and `tests/test_release_artifact.py`
+hands each one a broken tree.** A control that only ever runs on a real release,
+on a runner, at the moment nobody is watching, is a control nobody has seen fail.
+
+---
+
 ## 2026-08-13 — the push cap, the other half of #151
 
 §6 caps a trip at eight pushes and §0 declares a `max_pushes` input, 3–20,

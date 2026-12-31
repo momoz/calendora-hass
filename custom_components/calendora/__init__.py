@@ -10,6 +10,11 @@ from .blueprint_check import async_check_blueprint_is_imported
 from .const import CONF_API_KEY, LOGGER
 from .push_budget import async_register_push_budget
 from .coordinator import CalendoraDataUpdateCoordinator
+from .shop_trip import (
+    ShopTrips,
+    async_register_shop_trip_services,
+    async_remove_stored_trips,
+)
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
@@ -28,6 +33,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: CalendoraConfigEntry) ->
     await coordinator.async_config_entry_first_refresh()
 
     entry.runtime_data = coordinator
+    coordinator.shop_trips = ShopTrips(hass, entry)
+    await coordinator.shop_trips.async_setup()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     # The stream is the update path. Registered as a background task on the
@@ -47,6 +54,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CalendoraConfigEntry) ->
     # §6's push cap. Registered here rather than per-entry — it is one service
     # for the instance, and `async_register_push_budget` is idempotent.
     await async_register_push_budget(hass)
+    async_register_shop_trip_services(hass)
 
     return True
 
@@ -54,6 +62,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: CalendoraConfigEntry) ->
 async def async_unload_entry(hass: HomeAssistant, entry: CalendoraConfigEntry) -> bool:
     """Unload a config entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: CalendoraConfigEntry) -> None:
+    """Leave nothing behind when a household is removed."""
+    await async_remove_stored_trips(hass, entry.entry_id)
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

@@ -22,3 +22,57 @@ shop_push_budget:
       default: false
       selector:
         boolean:
+
+# The three below and `tick_items` are for the shopping blueprint. See
+# `shop_trip.py` for why each cannot live in the blueprint itself.
+tick_items:
+  fields:
+    list: &list
+      required: true
+      selector:
+        entity:
+          filter:
+            - integration: calendora
+              domain: todo
+    items:
+      required: true
+      selector:
+        object:
+
+shop_trip_start:
+  fields:
+    list: *list
+    trip: &trip
+      required: true
+      example: calendora_shop_alex
+      selector:
+        text:
+    person:
+      required: true
+      selector:
+        entity:
+          filter:
+            - domain: person
+    zone:
+      required: true
+      selector:
+        entity:
+          filter:
+            - domain: zone
+    shop:
+      required: true
+      selector:
+        text:
+    member_id:
+      selector:
+        text:
+
+shop_trip_status:
+  fields:
+    list: *list
+    trip: *trip
+
+shop_trip_end:
+  fields:
+    list: *list
+    trip: *trip

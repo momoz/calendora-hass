@@ -4,7 +4,7 @@ All notable changes to this integration are recorded here. Versions match the
 `version` field in `custom_components/calendora/manifest.json` and the GitHub tag
 they were released under.
 
-## Unreleased
+## 0.6.0 — 2026-12-30
 
 ### Added
 
@@ -19,20 +19,33 @@ they were released under.
   each one named, so a dashboard or a morning announcement can list them.
 - **"Leave home at 6:45 AM · 15 min drive"** — the leave-by sensor now carries
   Calendora's own sentence for it.
+- **The shopping card says so when a tick did not save.** If Calendora refuses a
+  tick or cannot be reached, the next card tells you how many were not saved and
+  keeps them on it, so you can press again. Before, there was no card at all.
+
+  It can only tell you about taps that reach Home Assistant. If your phone has no
+  signal in the shop, the tap may never get that far and nothing comes back.
+- **Ready for the shopping list on your Lock Screen.** Where Calendora has its
+  Live Activity turned on for you, arriving at the shop starts it and leaving
+  ends it. While it is on your phone the notification stays quiet, so you never
+  have the list twice. Everywhere else nothing changes: you get the notification
+  as before.
 
 ### Fixed
 
 - **The shopping list could stay silent when you arrived at the shop.** If you
   had pressed a button on any other Home Assistant notification in the two hours
   before, the blueprint took that as a shopping trip and kept quiet. It now only
-  counts its own buttons. **Import the blueprint again over the top to get
-  this**; updating the integration does not update a blueprint.
+  counts its own buttons.
 - **An event marked as free no longer counts as a clash.** If a calendar you
   subscribe to shows something as free time, such as a colleague's
   out-of-office note, the clash sensor now ignores it.
 
 ### Changed
 
+- **Import the shopping blueprint again after updating.** The three shopping
+  changes above live in the blueprint, and updating the integration does not
+  update it. Update and restart first: the new blueprint needs this version.
 - The integration now reads Calendora's API as documented on 2026-12-30; the
   copy 0.5.0 was built against was from early August.
 

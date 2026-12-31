@@ -174,6 +174,9 @@ def test_the_replacement_is_the_arrival_card_and_not_a_copy(blueprint: dict) -> 
         call
         for call in _notify_calls(blueprint)
         if call.get("data", {}).get("actions")
+        # The "can't be reached" card has the buttons and no list to show, so it
+        # has no deep link and is not this card.
+        and call["data"].get("url")
     ]
     assert len(cards) == 3, (
         f"expected the list card to be sent three times — on arrival, as the "
@@ -193,13 +196,13 @@ def test_the_replacement_is_built_from_the_list_as_it_stands_after_the_tap(
     """The rebind is what makes one node correct in both places.
 
     `&shop_card` reads `outstanding`, `showing` and `remaining`. The ticking
-    branch subtracts what the tap ticked and rebinds all three before sending
+    branch subtracts what the tap saved and rebinds all three before sending
     it again. Lose that step and the replacement is a byte-identical re-send of
     the card the shopper just cleared — which looks like the tap did nothing,
     the exact failure §6 is written to prevent.
 
     Subtraction rather than re-reading the entity is deliberate: the
-    `todo.update_item` calls have returned but the list entity is not
+    ticks have been answered but the list entity is not
     guaranteed to have settled, and a card that is right only sometimes is
     worse than one that is wrong every time, because nobody chases it.
     """
@@ -219,13 +222,13 @@ def test_the_replacement_is_built_from_the_list_as_it_stands_after_the_tap(
         "the list is being read from a state attribute again — there is no such "
         "attribute, and it fails silently as an empty list"
     )
-    assert "rejectattr" in rebind["outstanding"] and "ticking" in rebind["outstanding"], (
-        f"`outstanding` is rebound, but not by subtracting what this tap ticked: "
+    assert "rejectattr" in rebind["outstanding"] and "tick.saved" in rebind["outstanding"], (
+        f"`outstanding` is rebound, but not by subtracting what was SAVED: "
         f"{rebind['outstanding']!r}"
     )
     assert "state_attr" not in rebind["outstanding"], (
         "the replacement re-reads the list entity. The tick calls have returned "
-        "but the entity is not guaranteed to have settled — subtract `ticking` "
+        "but the entity is not guaranteed to have settled — subtract `tick.saved` "
         "from the list already in hand instead."
     )
     for name in ("showing", "remaining"):
@@ -356,13 +359,16 @@ async def test_the_anchor_survives_home_assistant_s_own_loader(hass) -> None:
         for node in nodes
         if node.get("domain") == "mobile_app" and node.get("type") == "notify"
     ]
-    assert len(sends) == 5, (
-        f"expected five sends after substitution — arrival, clear, replacement, "
+    assert len(sends) == 6, (
+        f"expected six sends after substitution — arrival, clear, unreachable, replacement, "
         f"completion, and the dry run — found {len(sends)}"
     )
     with_buttons = [s for s in sends if s.get("data", {}).get("actions")]
-    assert len(with_buttons) == 3, "a list card lost its buttons in substitution"
-    assert with_buttons[0]["data"] == with_buttons[1]["data"], (
+    assert len(with_buttons) == 4, "a list card lost its buttons in substitution"
+    # The "can't be reached" card has buttons and no list, so no deep link.
+    with_list = [s for s in with_buttons if s["data"].get("url")]
+    assert len(with_list) == 3
+    assert with_list[0]["data"] == with_list[1]["data"], (
         "the arrival and the replacement came out of substitution differing"
     )
 

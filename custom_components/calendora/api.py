@@ -145,7 +145,7 @@ class CalendoraClient:
         *,
         params: dict[str, str] | None = None,
         json: dict[str, Any] | None = None,
-        expect: int = HTTPStatus.OK,
+        expect: int | tuple[int, ...] = HTTPStatus.OK,
     ) -> Any:
         """Perform one request and return decoded JSON.
 
@@ -168,7 +168,8 @@ class CalendoraClient:
             raise CalendoraConnectionError("Calendora timed out") from err
 
         async with response:
-            if response.status != expect:
+            accepted = expect if isinstance(expect, tuple) else (expect,)
+            if response.status not in accepted:
                 code, message = await self._async_read_error(response)
                 raise _error_for(response.status, code, message)
 
@@ -323,6 +324,30 @@ class CalendoraClient:
         return await self._async_send(
             "DELETE", f"/api/v1/lists/{list_id}/items/{item_id}"
         )
+
+    async def async_start_shop_trip(self, fields: dict[str, Any]) -> Any:
+        """`POST /api/v1/shop-trips` — requires `lists:write`.
+
+        201 when a Live Activity trip started, 200 with a `reason` when it did
+        not. Both are answers, not failures.
+        """
+        return await self._async_send(
+            "POST",
+            "/api/v1/shop-trips",
+            json=fields,
+            expect=(HTTPStatus.CREATED, HTTPStatus.OK),
+        )
+
+    async def async_get_shop_trip(self, trip_id: str) -> Any:
+        """`GET /api/v1/shop-trips/{tripId}` — requires `lists:read`."""
+        return await self._async_request(f"/api/v1/shop-trips/{trip_id}")
+
+    async def async_end_shop_trip(self, trip_id: str) -> Any:
+        """`POST /api/v1/shop-trips/{tripId}/end` — requires `lists:write`.
+
+        404 means it was already over.
+        """
+        return await self._async_send("POST", f"/api/v1/shop-trips/{trip_id}/end")
 
     async def async_create_event(self, event_id: str, fields: dict[str, Any]) -> Any:
         """`POST /api/v1/events` — requires `calendar:write`.

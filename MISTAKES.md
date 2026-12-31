@@ -217,3 +217,12 @@ sibling, which expected a clash, failed and gave it away.
 
 **The actual fix:** the fixtures' real id, then the fix disabled on purpose to
 watch the test fail. A test that expects "off" needs that step every time.
+
+### Ran the blueprint tests in parallel processes
+
+I split the suite over several pytest processes to save time. Every process
+shares one Home Assistant test config folder, and each teardown removes the
+integration and blueprint from it, so tests failed with "no arrival card" in a
+different place each run. It read like a product bug and cost three runs.
+
+**The actual fix:** one process. The whole suite takes well under a minute.

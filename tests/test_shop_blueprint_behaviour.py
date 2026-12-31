@@ -261,6 +261,12 @@ async def _setup_calendora(hass: HomeAssistant, mocker) -> None:
     mocker.get(f"{base}/lists", json=load_fixture("lists.json"))
     mocker.get(f"{base}/lists/lst-1/items", json=LIST_ITEMS_PAYLOAD)
     mocker.get(f"{base}/lists/lst-2/items", json={"listId": "lst-2", "sections": [], "items": []})
+    # The ordinary answer: the Live Activity is not on for this household. The
+    # first registration wins, so a test that wants another answer adds its own
+    # before calling this.
+    mocker.post(
+        f"{base}/shop-trips", json={"tripId": None, "started": False, "reason": "off"}
+    )
     mocker.get(f"{base}/stream", text="", headers={"Content-Type": "text/event-stream"})
     for item in LIST_ITEMS_PAYLOAD["items"]:
         mocker.patch(f"{base}/lists/lst-1/items/{item['id']}", json={"id": item["id"]})

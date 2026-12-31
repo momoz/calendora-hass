@@ -39,6 +39,7 @@ from .const import (
 
 if TYPE_CHECKING:
     from . import CalendoraConfigEntry
+    from .shop_trip import ShopTrips
 
 # Reconnect backoff for the stream. Starts quickly because the common case is a
 # blip, and gives up climbing at five minutes because a server that has been
@@ -107,6 +108,8 @@ class CalendoraDataUpdateCoordinator(DataUpdateCoordinator[CalendoraData]):
     """Keeps the household's data fresh, driven by the stream."""
 
     config_entry: CalendoraConfigEntry
+    # Set in `async_setup_entry`, once there is a coordinator to hang it on.
+    shop_trips: ShopTrips
 
     def __init__(
         self, hass: HomeAssistant, config_entry: CalendoraConfigEntry

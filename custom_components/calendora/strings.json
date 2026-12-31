@@ -77,6 +77,9 @@
     },
     "write_conflict": {
       "message": "Somebody else changed that at the same moment, so nothing was saved. Try again."
+    },
+    "not_a_calendora_list": {
+      "message": "{entity_id} is not a Calendora list that is set up here."
     }
   },
   "entity": {
@@ -136,6 +139,78 @@
         "reset": {
           "name": "Start a new trip",
           "description": "Set when the arrival notification is sent, so the count is per trip rather than for ever."
+        }
+      }
+    },
+    "tick_items": {
+      "name": "Tick items off",
+      "description": "Ticks items off a Calendora list and says which ones were saved and which were not. Used by the shopping blueprint so a tick that did not save is never silent.",
+      "fields": {
+        "list": {
+          "name": "List",
+          "description": "The Calendora list being shopped."
+        },
+        "items": {
+          "name": "Items",
+          "description": "The ids of the items to tick off."
+        }
+      }
+    },
+    "shop_trip_start": {
+      "name": "Start a shopping trip",
+      "description": "Tells Calendora that somebody arrived at a shop, so it can show the list on their Lock Screen. Says whether the notification should stay quiet.",
+      "fields": {
+        "list": {
+          "name": "List",
+          "description": "The Calendora list being shopped."
+        },
+        "trip": {
+          "name": "Trip",
+          "description": "Identifies the trip. The blueprint uses the notification tag, which is one per person."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Whose trip it is. The trip ends when they leave the shop."
+        },
+        "zone": {
+          "name": "Shop zone",
+          "description": "The zone of the shop."
+        },
+        "shop": {
+          "name": "Shop name",
+          "description": "The name to show on the Lock Screen."
+        },
+        "member_id": {
+          "name": "Member",
+          "description": "The person's member id in Calendora. Left out, it is whoever created the API key."
+        }
+      }
+    },
+    "shop_trip_status": {
+      "name": "Check a shopping trip",
+      "description": "Says whether a trip is over, so no further notification is sent for it.",
+      "fields": {
+        "list": {
+          "name": "List",
+          "description": "The Calendora list being shopped."
+        },
+        "trip": {
+          "name": "Trip",
+          "description": "Identifies the trip. The blueprint uses the notification tag, which is one per person."
+        }
+      }
+    },
+    "shop_trip_end": {
+      "name": "End a shopping trip",
+      "description": "Tells Calendora that a trip is over.",
+      "fields": {
+        "list": {
+          "name": "List",
+          "description": "The Calendora list being shopped."
+        },
+        "trip": {
+          "name": "Trip",
+          "description": "Identifies the trip. The blueprint uses the notification tag, which is one per person."
         }
       }
     }
