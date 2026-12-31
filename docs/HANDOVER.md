@@ -55,7 +55,7 @@ Live Activity (#148), and the release check (#198). Contract: calendora
 HACS). It loaded in a throwaway Home Assistant, and three reloads kept the same
 entities. `scripts/verify_release_artifact.py --tag 0.6.0` passed against the
 published archive. The same check on GitHub
-(run 52885091914) was still going at the checkpoint; its result was not seen.
+passed too.
 **Not tested:** any card button, the "not saved" card or the Live Activity on a
 real phone, and whether the phone app drops or delays a tap made without signal.
 
@@ -80,6 +80,9 @@ real phone, and whether the phone app drops or delays a tap made without signal.
 **Waits for Mike, an action and not a question:** update Calendora in HACS,
 restart Home Assistant, then import the shopping blueprint again over the old
 one. In that order. f29 and f30 both need it first.
+
+**Next step comes from the Commander**, who runs the build since 2026-12-30 (see
+`AGENTS.md`, "Way of working"). Start nothing before that.
 
 **Possible next features:** f30 unsaved ticks on a real phone · f29 Live Activity
 on a real phone (needs the server switch first).

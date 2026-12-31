@@ -116,6 +116,9 @@ mistake twice.
 
 Where this conflicts with anything else in this file, this wins.
 
+Mike, 2026-12-30: the Commander runs the Calendora build. At the start of every piece of work read
+/Users/mjolsen/dev/calendora-commander/AGENT-GUIDE.md and follow it.
+
 - **Testing:** `docs/TESTING.md`. **Where things stand:** `docs/HANDOVER.md`, "Current state".
 - **One feature at a time.** When it is built, tested and shipped, run `/checkpoint` and stop.
   Don't plan or explore the next one. Small fixes, security patches and anything broken live
