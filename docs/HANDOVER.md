@@ -41,26 +41,21 @@ and it becomes a gap.
 
 *Overwritten by every checkpoint. Last: 2026-12-30.*
 
-**Version.** 0.5.0 (2026-08-13) is the latest release. 0.6.0 is built and tested,
-**not committed and not released**. Branch `main`; code last changed at `fa8eef3`.
+**Version.** 0.6.0, released on GitHub 2026-12-30, tag `0.6.0` on `2b9f0c8`, branch
+`main`. Nothing unreleased. Whether Mike's own Home Assistant has it yet was not
+checked.
 
-**On `main` already, unreleased:** event tags, leave-by, tonight's dinner, chores
-due; the contract from calendora `4ba9f9f` (fingerprint `ad5fd12f7b4f4677`, 81
-pairs); the `habluetooth` pin that made CI green again; events marked free no
-longer clash; an unrelated notification button no longer silences a shop.
+**Finished: f28, release 0.6.0.** It carries event tags, leave-by, tonight's
+dinner, chores due, the free-event clash fix, the fix for a shop silenced by an
+unrelated notification button, unsaved ticks (#113), Home Assistant's half of the
+Live Activity (#148), and the release check (#198). Contract: calendora
+`4ba9f9f`, fingerprint `ad5fd12f7b4f4677`, 81 pairs.
 
-**Uncommitted in the working tree, all of it 0.6.0. Do not discard it:**
-- The release check, #198 / f28: `scripts/verify_release_artifact.py`,
-  `tests/test_release_artifact.py`, `.github/workflows/release-artifact.yml`.
-- Live Activity calls (#148 / f29) and unsaved ticks (#113 / f30):
-  `shop_trip.py`, `api.py`, `__init__.py`, `coordinator.py`, `services.yaml`,
-  `strings.json`, `translations/en.json`, the blueprint and their tests.
-- Version, changelog, README, `MISTAKES.md` and the build log.
-- A copy is in `.work/release-0.6.0-uncommitted.tgz`.
-
-**Tested.** Full suite on the 0.6.0 code: 477 passed; only wording changed after
-that, so it needs no repeat. It loaded in a throwaway Home Assistant, and three
-reloads kept the same entities. The release check passed against live 0.5.0.
+**Tested.** Full suite: 477 passed. CI green on `2b9f0c8` (pytest, hassfest,
+HACS). It loaded in a throwaway Home Assistant, and three reloads kept the same
+entities. `scripts/verify_release_artifact.py --tag 0.6.0` passed against the
+published archive. The same check on GitHub
+(run 52885091914) was still going at the checkpoint; its result was not seen.
 **Not tested:** any card button, the "not saved" card or the Live Activity on a
 real phone, and whether the phone app drops or delays a tap made without signal.
 
@@ -71,22 +66,23 @@ real phone, and whether the phone app drops or delays a tap made without signal.
   trigger counts as a run and would silence the next shop.
 
 **Known problems.**
-- **The new blueprint needs the new integration**, and its import URL serves
-  `main`. Never push that blueprint without releasing right after.
+- **The blueprint needs the integration of the same release**, and its import URL
+  serves `main`. Never push a blueprint change that needs new integration code
+  without releasing right after.
 - The dinner sensor appears only with a key that can read meals.
 - The Live Activity is off on Calendora's server. Commander asks Mike for it.
 
-**Waits for Mike, exact question:** "Shall I commit the release check, push
-everything to `main` in calendora-hass, and publish release 0.6.0 on GitHub?"
+- The vendored fixtures use names that should be invented ones. Commander has been
+  told; the fix is in calendora's generator, then vendor again. Never edit them here.
 
-**On a yes:** set the changelog date to that day; commit and push; check CI once
-and release only when it is green; tag `0.6.0` with a GitHub release; run
-`scripts/verify_release_artifact.py --tag 0.6.0`; send the build report; one
-message to Commander. Then Mike updates in HACS, restarts, and imports the
-blueprint again over the old one.
+**Unfinished or uncommitted work.** None.
 
-**Possible next features:** f28 release 0.6.0 · f29 Live Activity on a real phone ·
-f30 unsaved ticks on a real phone.
+**Waits for Mike, an action and not a question:** update Calendora in HACS,
+restart Home Assistant, then import the shopping blueprint again over the old
+one. In that order. f29 and f30 both need it first.
+
+**Possible next features:** f30 unsaved ticks on a real phone · f29 Live Activity
+on a real phone (needs the server switch first).
 
 ## How 0.5.0 got here
 
