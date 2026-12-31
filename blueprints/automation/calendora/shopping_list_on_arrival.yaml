@@ -308,7 +308,23 @@ triggers:
     event_type: mobile_app_notification_action
     id: tapped
 
-conditions: []
+# A tap that is not ours must not count as a RUN, so it is refused here rather
+# than in the branches below.
+#
+# `mobile_app_notification_action` fires for every notification button in the
+# house. With no condition here, pressing "Close" on a garage door alert started
+# this automation, matched no branch and did nothing visible, but it stamped
+# `last_triggered`. The revisit window reads that as "you were just shopping"
+# and kept the next arrival silent for two hours, and the 90-minute expiry read
+# it as the trip still being alive.
+#
+# A failed condition HERE stops the run before it is stamped. "Run actions" skips
+# these conditions, and has no `trigger.id`, so the dry run still works.
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.id | default('') != 'tapped'
+         or trigger.event.data.tag | default('') == notification_tag }}
 
 actions:
   # THE LIST IS FETCHED, NOT READ FROM AN ATTRIBUTE.

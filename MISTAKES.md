@@ -191,3 +191,29 @@ only draft would have gone the same way.
 
 **The actual fix:** durable drafts and probes live in `.work/` in the repo, which
 is gitignored.
+
+
+## 2026-12-30
+
+### Any notification button in the house counted as a shopping trip
+
+The shop blueprint listens for `mobile_app_notification_action`, which fires for
+every notification button, and it checked the tag inside its branches. A tap on
+an unrelated alert therefore ran the automation, matched nothing and looked
+harmless, but the run stamped `last_triggered`. The revisit window reads that
+as "you were just shopping", so the next arrival stayed silent for up to two
+hours. It shipped that way from the first version. Every test that arrived at
+the shop started from an automation that had never run, so none could see it.
+
+**The actual fix:** the tag check moved to the automation's top-level
+`conditions:`, where a refusal happens before the run is stamped.
+`test_an_unrelated_button_press_does_not_cancel_the_next_shop` holds it.
+
+### Wrote a clash test around a member who does not exist
+
+The first test for `busy: false` used a member id that is not in the fixtures,
+so nothing could clash and it passed before the fix was written. Only its
+sibling, which expected a clash, failed and gave it away.
+
+**The actual fix:** the fixtures' real id, then the fix disabled on purpose to
+watch the test fail. A test that expects "off" needs that step every time.

@@ -836,3 +836,29 @@ async def test_a_trip_goes_quiet_once_it_has_spent_its_budget(
         "going dead — the shopper's tap still has to do what they asked for; "
         "only the notification is withheld."
     )
+
+
+async def test_an_unrelated_button_press_does_not_cancel_the_next_shop(
+    hass: HomeAssistant,
+    notifications: list[ServiceCall],
+    phone: str,
+    freezer,
+    aioclient_mock,
+) -> None:
+    """A tap on some other notification is not a shopping trip.
+
+    The revisit window asks "when did this automation last run", and every
+    notification button pressed anywhere in the house used to be a run. Pressing
+    one for the garage door on the way out silently cancelled the shop.
+    """
+    from datetime import datetime, timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    freezer.move_to(datetime(2026, 9, 10, 10, 0, tzinfo=dt_util.UTC))
+    await _setup(hass, phone, aioclient_mock)
+
+    await _tap(hass, "GARAGE_CLOSE", tag="garage_door")
+    freezer.move_to(dt_util.utcnow() + timedelta(minutes=10))
+
+    await _arrive(hass, freezer, notifications)
