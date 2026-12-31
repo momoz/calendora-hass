@@ -29,3 +29,10 @@ pyspeex_noise
 # it only refuses the vulnerable range. Drop a line once the HA pin above
 # carries the fix on its own.
 certifi>=2026.10.19   # PYSEC-2026-4320 / GHSA-6q48-6c7w-9gw2; 2026.7.22 was vulnerable
+
+# Home Assistant pins this in package_constraints.txt, but pip never reads that
+# file, so a fresh install takes the newest release. habluetooth 10 removed
+# `recover_adapter`, which the test harness patches in every test's setup: CI
+# went red on 2026-12-21 with every test erroring and no commit of ours behind
+# it. Keep it equal to the pin of the Home Assistant version above.
+habluetooth==7.1.2
