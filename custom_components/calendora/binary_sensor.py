@@ -12,6 +12,9 @@ alert nobody trusts:
 - **Timed events only.** An all-day event is not a commitment to be somewhere at
   a moment, so "school holidays" overlapping "dentist at 10" is not a clash. A
   sensor that fires on that is one a family turns off within a week.
+- **Free time is free.** A subscribed calendar can mark an event as taking
+  nobody's time — an out-of-office note, a colleague's leave — and §3 says to
+  treat that as free when working out clashes.
 - **Touching is not overlapping.** An event ending at 10:00 and the next
   starting at 10:00 is a normal day, not a conflict.
 - **Today in the household's own timezone**, not the viewer's — the same
@@ -72,6 +75,10 @@ def _timed_events_today(
 
     for occurrence in occurrences:
         if occurrence.get("isAllDay"):
+            continue
+        # `is False` rather than falsy: only the explicit value means free. An
+        # occurrence without the field is a commitment, as it always was here.
+        if occurrence.get("busy") is False:
             continue
         if not _belongs_to_member(occurrence, member_id):
             continue

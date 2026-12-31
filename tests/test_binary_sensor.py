@@ -114,6 +114,35 @@ async def test_all_day_events_do_not_clash(
     assert hass.states.get(ALEX).state == STATE_OFF
 
 
+async def test_an_event_marked_free_is_not_a_clash(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, today
+) -> None:
+    """A subscribed calendar can mark an event as taking nobody's time.
+
+    A colleague's out-of-office note over a real meeting is the ordinary case.
+    The two real events prove the free one is skipped rather than the search
+    stopping at it: it is the longest, so counting its end would clash with both.
+    """
+    free = _occ("a:1", "2026-09-10T08:00:00Z", "2026-09-10T16:00:00Z", ["mem-1"])
+    free["busy"] = False
+    first = _occ("b:1", "2026-09-10T09:00:00Z", "2026-09-10T10:00:00Z", ["mem-1"])
+    second = _occ("c:1", "2026-09-10T11:00:00Z", "2026-09-10T12:00:00Z", ["mem-1"])
+    first["busy"] = second["busy"] = True
+    await _setup(hass, aioclient_mock, [free, first, second])
+    assert hass.states.get(ALEX).state == STATE_OFF
+
+
+async def test_busy_events_still_clash(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, today
+) -> None:
+    """`busy: true` is the ordinary value, and must not hide a real clash."""
+    first = _occ("a:1", "2026-09-10T09:00:00Z", "2026-09-10T10:00:00Z", ["mem-1"])
+    second = _occ("b:1", "2026-09-10T09:30:00Z", "2026-09-10T11:00:00Z", ["mem-1"])
+    first["busy"] = second["busy"] = True
+    await _setup(hass, aioclient_mock, [first, second])
+    assert hass.states.get(ALEX).state == STATE_ON
+
+
 async def test_other_peoples_clashes_do_not_count(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, today: None
 ) -> None:

@@ -20,10 +20,21 @@ they were released under.
 - **"Leave home at 6:45 AM · 15 min drive"** — the leave-by sensor now carries
   Calendora's own sentence for it.
 
+### Fixed
+
+- **The shopping list could stay silent when you arrived at the shop.** If you
+  had pressed a button on any other Home Assistant notification in the two hours
+  before, the blueprint took that as a shopping trip and kept quiet. It now only
+  counts its own buttons. **Import the blueprint again over the top to get
+  this**; updating the integration does not update a blueprint.
+- **An event marked as free no longer counts as a clash.** If a calendar you
+  subscribe to shows something as free time, such as a colleague's
+  out-of-office note, the clash sensor now ignores it.
+
 ### Changed
 
-- The integration now reads Calendora's API as documented on 2026-10-28; the
-  copy it was built against was from early August.
+- The integration now reads Calendora's API as documented on 2026-12-30; the
+  copy 0.5.0 was built against was from early August.
 
 ## 0.5.0 — 2026-08-13
 
