@@ -112,6 +112,17 @@ moving on. Two things per entry, nothing else:
 Read it before starting work in an area it already covers. The point is not paying for the same
 mistake twice.
 
+## Way of working (Mike, 2026-12-30)
+
+Where this conflicts with anything else in this file, this wins.
+
+- **Testing:** `docs/TESTING.md`. **Where things stand:** `docs/HANDOVER.md`, "Current state".
+- **One feature at a time.** When it is built, tested and shipped, run `/checkpoint` and stop.
+  Don't plan or explore the next one. Small fixes, security patches and anything broken live
+  need no spec; what already needs Mike's approval still does.
+- **Every feature ends with the completion message from `/checkpoint`**, as the last message.
+- Don't read old handoffs or transcripts unless a task needs a specific fact.
+
 ## Never block on CI
 
 Push, then check **once**:
